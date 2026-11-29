@@ -191,6 +191,18 @@ body:not(.placing) .ins { visibility: hidden; min-height: 8px; height: 8px; bord
 .album .empty { color: var(--muted); text-align: center; padding: 30px 10px; }
 .new-tag { color: var(--accent); }
 @keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: none; } }
+.slot .ev.tap-story .cat::after { content: " 📖"; }
+/* a card's story during the game: tap a placed card (phone) or its 📖 (computer); the clock stops while it is open */
+.story-pop { position: fixed; inset: 0; z-index: 45; background: rgb(0 0 0 / .45); display: grid; place-items: center; padding: 16px; }
+.story-pop .box { background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; width: 100%; max-width: 540px; max-height: 85vh; overflow-y: auto;
+  padding: 16px 18px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgb(0 0 0 / .3); }
+.story-pop .cat { color: var(--muted); font: 600 14px var(--display); }
+.story-pop h3 { font: 800 20px var(--display); margin: 0; line-height: 1.3; }
+.story-pop .dt { color: var(--accent); font: 800 16px var(--display); }
+.story-pop p { margin: 0; font-size: 17px; line-height: 1.6; }
+.story-pop p.none { color: var(--muted); }
+.story-pop a { color: var(--accent); font: 700 15px var(--display); }
+.story-pop .btn { justify-self: center; margin-top: 4px; }
 </style>
 </head>
 <body class="setup-on">
@@ -216,6 +228,7 @@ body:not(.placing) .ins { visibility: hidden; min-height: 8px; height: 8px; bord
         <li>כשהמשחק נגמר באמצע, הכוכבים מהסיבובים שהושלמו נשארים שלכם.</li>
         <li>✖2 בונוס: מי שמסיים בוחר 3 נושאים מיוחדים ומשחק לוח אחד, כפול או כלום על הכוכבים של המשחק.</li>
         <li>⚡ משחק קצר: "סיבוב חימום" (רמה 1) ו"שוברים את הראש" (רמה 2), ואז "כפול או כלום".</li>
+        <li>📖 באמצע המשחק: הקשה על קלף שכבר מונח בלוח פותחת את הסיפור שלו. השעון עוצר בזמן הקריאה.</li>
         <li>📊 סטטיסטיקה ולימוד: כל אירוע שהנחתם נכון נשמר בטלפון (האלבום), לפי נושאים, עם התאריך. הקשה על קלף פותחת את הסיפור שלו (📖), כפתור "ללמוד" מציג את כל הקלפים בנושא, ותיבת החיפוש מוצאת כל אירוע לפי מילה או שנה. לכל נושא רואים כמה קלפים ניסיתם, כמה נכון וכמה טעויות.</li>
       </ol>
     </details>
@@ -260,6 +273,7 @@ body:not(.placing) .ins { visibility: hidden; min-height: 8px; height: 8px; bord
 <div class="rescue" id="rescue" hidden></div>
 <div class="done" id="done" hidden></div>
 <div class="album" id="album" hidden></div>
+<div class="story-pop" id="storyPop" hidden></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -820,6 +834,7 @@ function render(fx = {}) {
     const c = card(e, true);
     if (fx.good === i) c.classList.add("good");
     if (e === G.anchor) c.classList.add("anchor");
+    c.classList.add("tap-story"); c.onclick = () => showStory(e);   // tap a placed card for its story
     s.appendChild(c);
     box.appendChild(s);
   });
@@ -892,7 +907,7 @@ function tally(e, ok) {
   try { localStorage.setItem("timeline-stats", JSON.stringify(stats)); } catch (err) {}
 }
 const pct = (a, b) => a + b ? Math.round(100 * a / (a + b)) + "%" : "";
-// short stories for the cards (questions/expand.json), loaded the first time the album opens
+// short stories for the cards (questions/expand.json), loaded when the page opens (for the board) or the album opens
 let EXP = null;
 function loadExp() {
   if (EXP) return Promise.resolve(EXP);
@@ -913,13 +928,38 @@ function albumRow(e, notMine) {
     const d = document.createElement("div"); d.className = "story";
     const p = document.createElement("p"); p.textContent = story || "לקלף הזה עוד אין הרחבה.";
     const a = document.createElement("a");
-    a.href = "https://www.google.com/search?hl=iw&q=" + encodeURIComponent(e.t.replace(/["״]/g, "") + " " + (e.y < 0 ? -e.y + " לפנה״ס" : e.y));
+    a.href = searchUrl(e);
     a.target = "_blank"; a.rel = "noopener"; a.textContent = "לחיפוש ברשת ←";
     d.onclick = ev => ev.stopPropagation();
     d.append(p, a); li.appendChild(d);
   };
   return li;
 }
+// ---------- a card's story during the game ----------
+const searchUrl = e => "https://www.google.com/search?hl=iw&q=" + encodeURIComponent(e.t.replace(/["״]/g, "") + " " + (e.y < 0 ? -e.y + " לפנה״ס" : e.y));
+let storyAt = null;   // when the story opened, so the clock can skip the reading time
+function showStory(e) {
+  if (!EXP) return void loadExp().then(() => showStory(e));
+  const box = $("storyPop"), story = EXP[e.t];
+  box.innerHTML = `<div class="box" role="dialog" aria-modal="true"><span class="cat"></span><h3></h3><span class="dt"></span><p></p><a target="_blank" rel="noopener">לחיפוש ברשת ←</a><button class="btn" type="button">חזרה למשחק</button></div>`;
+  box.querySelector(".cat").textContent = (story ? "📖 " : "") + (e.cat || "");
+  box.querySelector("h3").textContent = e.t;
+  box.querySelector(".dt").textContent = fmt(e);
+  const p = box.querySelector("p"); p.textContent = story || "לקלף הזה עוד אין סיפור. אפשר לחפש עליו ברשת."; p.classList.toggle("none", !story);
+  box.querySelector("a").href = searchUrl(e);
+  box.querySelector(".btn").onclick = closeStory;
+  if (storyAt === null && G && G.t0 && !G.end) storyAt = Date.now();
+  box.hidden = false; box.querySelector(".btn").focus();
+}
+function closeStory() {
+  const box = $("storyPop");
+  if (box.hidden) return;
+  box.hidden = true;
+  if (storyAt !== null && G && G.t0 && !G.end) G.t0 += Date.now() - storyAt;
+  storyAt = null;
+}
+$("storyPop").onclick = ev => { if (ev.target === ev.currentTarget) closeStory(); };
+document.addEventListener("keydown", k => { if (k.key === "Escape") closeStory(); });
 function showAlbum() {
   if (!EXP) return loadExp().then(showAlbum);
   const box = $("album"), have = Object.entries(album);
@@ -999,6 +1039,7 @@ fetch("questions/events.json", { cache: "no-cache" })
   .then(d => { bank = d.events; $("loadNote").textContent = `במאגר ${bank.length} אירועים: היסטוריה, ישראל, מדע, ספורט, ספרות, קולנוע, מוזיקה, אמנות, גאוגרפיה, לידות ופטירות.`; $("startBtn").disabled = false; })
   .catch(() => { $("loadNote").textContent = "לא הצלחתי לטעון את מאגר האירועים. נסו לרענן את הדף."; });
 fetch("questions/sets.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : { sets: [] }).then(d => { SETS = d.sets || []; }).catch(() => {});
+loadExp();   // the stories, so a placed card can show its story during the game
 </script>
 </body>
 </html>
