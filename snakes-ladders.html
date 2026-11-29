@@ -79,11 +79,13 @@ a.btn { display: inline-block; text-decoration: none; }
 /* phones (touch, short side under 600px, in any orientation): the doors are compact rows, one under the other */
 /* the doors share the screen height equally, however many there are */
 /* ---- phone menu: colourful tiles that fill the whole first screen, sharing the height by their number ---- */
-body.phone .wrap:has(#menu:not([hidden])) { height: 100vh; height: var(--appH, 100dvh); display: flex; flex-direction: column; padding-block: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
-body.phone:has(#menu:not([hidden])) { background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg)); }
+/* pinned to the screen (position: fixed, inset 0), so the browser itself gives it the exact visible size,
+   whatever the address bar does, the page's scroll position, or how the page was reached (reload, back button) */
+body.phone.menu-on .wrap { position: fixed; inset: 0; max-width: none; margin: 0; display: flex; flex-direction: column; padding-block: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+body.phone.menu-on { background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg)); }
 /* the tiles take the whole screen: no page title on the phone menu */
-body.phone .wrap:has(#menu:not([hidden])) > h1 { display: none; }
-body.phone:has(#menu:not([hidden])) { margin: 0; overflow: hidden; }
+body.phone.menu-on .wrap > h1 { display: none; }
+body.phone.menu-on { margin: 0; overflow: hidden; }
 body.phone .menu { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: clamp(8px, 1.4vh, 14px); width: 100%; max-width: 560px; margin-inline: auto; }
 body.phone .menu .door {
   flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; isolation: isolate;
@@ -366,9 +368,6 @@ const $ = id => document.getElementById(id);
 const IS_PHONE = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
 if (IS_PHONE) {
   document.body.classList.add("phone");
-  // the real visible height (some phone browsers do not know 100dvh), kept up to date when the phone turns
-  const fit = () => document.documentElement.style.setProperty("--appH", innerHeight + "px");
-  fit(); addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300));
 }
 
 // ---------- sound: short effects synthesized with Web Audio, so there are no audio files ----------
@@ -704,6 +703,7 @@ function landingNote(sq) {
 
 function showGame() {
   $("menu").hidden = $("setup").hidden = true; $("game").hidden = $("exitBtn").hidden = false;
+  document.body.classList.remove("menu-on");
   $("title").textContent = BOARD_TITLE;
   unfinished = null;
   drawBoard(); render();
@@ -917,11 +917,13 @@ const BOARD_TITLE = "סולמות ונחשים של ידע";
 let unfinished = null;   // a saved game the board door will resume
 function showMenu() {
   $("game").hidden = $("setup").hidden = $("exitBtn").hidden = true; $("menu").hidden = false;
+  document.body.classList.add("menu-on"); scrollTo(0, 0);   // the phone menu pins itself to the screen (CSS body.phone.menu-on)
   $("title").textContent = "משחקי ידע";
   $("boardNote").textContent = unfinished ? "יש משחק באמצע: לחיצה תמשיך אותו" : "משחק לוח עם מאגר השאלות";
 }
 function showSetup() {
   $("menu").hidden = $("game").hidden = $("exitBtn").hidden = true; $("setup").hidden = false;
+  document.body.classList.remove("menu-on");
   $("title").textContent = BOARD_TITLE;
   // starting anew replaces a saved game, so the button says so
   $("resumeGame").hidden = !unfinished;
