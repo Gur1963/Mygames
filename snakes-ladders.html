@@ -975,6 +975,21 @@ async function start(data) {
   else if (location.hash === "#board") { history.replaceState(null, "", location.pathname); showSetup(); }
   else showMenu();
 }
+// a page brought back from the browser's memory (back button, a reopened tab) sets the menu again
+window.addEventListener("pageshow", () => { if (!$("menu").hidden) showMenu(); checkNewer(); });
+// a phone may reopen an old copy of the page that it kept from an earlier visit;
+// the live site is asked for its version fingerprint, and a newer one replaces the old copy (once per version)
+async function checkNewer() {
+  const mine = document.querySelector('meta[name="build"]')?.content;
+  if (!mine || !$("inner").hidden) return;
+  try {
+    const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
+    const live = t.match(/<meta name="build" content="([^"]+)"/)?.[1];
+    if (!live || live === mine || sessionStorage.getItem("snl-newer") === live) return;
+    sessionStorage.setItem("snl-newer", live);
+    location.reload();
+  } catch (e) {}
+}
 window.addEventListener("error", e => {
   const box = $("crash");
   box.textContent = "משהו השתבש במשחק. המצב נשמר, ורענון של הדף ימשיך מאותה נקודה. פרטים לתיקון: " + (e.message || e.error);
