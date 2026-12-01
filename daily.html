@@ -112,6 +112,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 .who { border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: 700 15px var(--display); cursor: pointer; white-space: nowrap; }
 .who.on { background: var(--accent); color: var(--accent-ink); }
 .top .side { display: flex; align-items: center; gap: 8px; }
+.snd { border: 0; background: transparent; font-size: 22px; cursor: pointer; padding: 2px 4px; }
 .lb { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
 .lb h2 { font: 800 20px var(--display); margin: 0; text-align: center; }
 .tabs { display: flex; gap: 6px; justify-content: center; }
@@ -145,7 +146,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -275,7 +276,10 @@ const MAX = ROUNDS.reduce((s, R) => s + R.pts, 0);
 
 // ---------- sound ----------
 let ac = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem("tl-daily-sound") !== "off"; } catch (e) {}
 function tone(notes) {
+  if (!soundOn) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     let t = ac.currentTime;
@@ -285,6 +289,17 @@ function tone(notes) {
       g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
       o.start(t); o.stop(t + d); t += d * .8;
     }
+  } catch (e) {}
+}
+// the clock's tick: a short click every second, higher and louder in the last 5 seconds
+function sTick(last) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = last ? 1500 : 1000; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(last ? .12 : .06, t); g.gain.exponentialRampToValueAtTime(.001, t + .04);
+    o.start(t); o.stop(t + .05);
   } catch (e) {}
 }
 const sGood = () => tone([[523, .12], [784, .2]]);
@@ -315,12 +330,19 @@ function drawRounds() {
     $("rounds").appendChild(s);
   });
 }
-// draw round i; if it was already answered, show the answer
+// seconds for each round: the board and the card appear only when the round starts, and the clock keeps running
+// through a reload (the start time is saved), so there is no time to look the answer up elsewhere
+const LIMIT = 20;
+let clock = null;
+// draw round i: first a "start" screen, then the board with the clock; if it was already answered, show the answer
 function drawRound(i) {
-  round = i;
+  round = i; clearInterval(clock);
+  if (!today.st) today.st = [];
   const D = DAYS[i], answered = today.res[i] !== undefined;
   document.body.classList.toggle("done", answered);
   drawRounds();
+  if (!answered && today.st[i] === undefined) return drawReady(i);
+  $("play").hidden = false;
   const b = $("board"); b.innerHTML = "";
   const right = D.board.filter(e => cmp(e, D.hand) < 0).length;   // the card's place: how many board cards come before it
   const chose = today.picks[i];
@@ -338,10 +360,32 @@ function drawRound(i) {
     if (k < BOARD) b.appendChild(evEl(D.board[k]));
   }
   const msg = $("msg");
-  if (!answered) { msg.className = "msg"; msg.textContent = "איפה הקלף שלמטה? הקישו על + במקום הנכון"; }
-  else if (today.res[i]) { msg.className = "msg ok"; msg.textContent = `✓ נכון! +${ROUNDS[i].pts}`; }
-  else { msg.className = "msg no"; msg.textContent = "✗ לא נכון. המקום הנכון מסומן"; }
+  if (today.res[i]) { msg.className = "msg ok"; msg.textContent = `✓ נכון! +${ROUNDS[i].pts}`; }
+  else if (answered) { msg.className = "msg no"; msg.textContent = chose === -1 ? "⏰ נגמר הזמן. המקום הנכון מסומן" : "✗ לא נכון. המקום הנכון מסומן"; }
   drawDock();
+  if (!answered) {
+    let heard = null;
+    const tick = () => {
+      const left = Math.ceil((today.st[i] + LIMIT * 1000 - Date.now()) / 1000);
+      if (left <= 0) { clearInterval(clock); return answer(-1); }
+      if (left !== heard) { heard = left; sTick(left <= 5); }
+      msg.className = "msg" + (left <= 5 ? " no" : "");
+      msg.textContent = `⏱ ${left} שניות · הקישו על + במקום הנכון`;
+    };
+    clock = setInterval(tick, 250); tick();
+  }
+}
+function drawReady(i) {
+  $("play").hidden = true;
+  const R = ROUNDS[i], msg = $("msg");
+  msg.className = "msg";
+  msg.textContent = `${R.name} מתוך ${ROUNDS.length} · ${R.pts === 1 ? "נקודה אחת" : R.pts + " נקודות"} · ${LIMIT} שניות`;
+  const dock = $("dock"); dock.hidden = false; dock.innerHTML = "";
+  const tip = document.createElement("div"); tip.className = "lbl"; tip.style.textAlign = "center";
+  tip.textContent = i === 0 ? `בכל סבב: 5 אירועים עם תאריכים וקלף אחד לשבץ ביניהם. יש ${LIMIT} שניות, והשעון מתחיל בלחיצה` : "השעון מתחיל בלחיצה";
+  const go = document.createElement("button"); go.type = "button"; go.className = "btn next"; go.textContent = `▶ מתחילים את ${R.name}`;
+  go.onclick = () => { today.st[i] = Date.now(); save(S); drawRound(i); };
+  dock.append(tip, go);
 }
 function drawDock() {
   const dock = $("dock"), D = DAYS[round], answered = today.res[round] !== undefined;
@@ -362,6 +406,8 @@ function drawDock() {
 }
 function answer(k) {
   if (today.res[round] !== undefined) return;
+  clearInterval(clock);
+  if (k >= 0 && Date.now() > today.st[round] + LIMIT * 1000 + 500) k = -1;   // a tap after the time ran out doesn't count
   const D = DAYS[round];
   const ok = D.board.filter(e => cmp(e, D.hand) < 0).length === k;
   today.res[round] = ok; today.picks[round] = k;
@@ -379,6 +425,7 @@ function shareText() {
 }
 let tmr = null;
 function finish() {
+  clearInterval(clock);
   document.body.classList.add("done");
   $("play").hidden = true; $("dock").hidden = true; $("msg").textContent = "";
   drawRounds();
@@ -547,6 +594,11 @@ async function showTables() {
     if (!me) $("lbJoin").onclick = openSheet;
   } catch (e) { body.innerHTML = `<p class="empty">לא הצלחתי לטעון את הטבלה כרגע.</p>`; }
 }
+
+// sound on/off (the clock ticks, right and wrong answers play a tune)
+function drawSnd() { $("snd").textContent = soundOn ? "🔊" : "🔇"; $("snd").title = soundOn ? "השתקה" : "הפעלת צליל"; }
+$("snd").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("tl-daily-sound", soundOn ? "on" : "off"); } catch (e) {} drawSnd(); };
+drawSnd();
 
 // ---------- start ----------
 $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
