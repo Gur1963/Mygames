@@ -125,6 +125,19 @@ body.phone .door[href="timeline.html"] { --c1: #f3a83b; --c2: #c9701a; }
   .door b { font-size: clamp(24px, 2.2vw, 40px); }
   .door span { font-size: clamp(16px, 1.3vw, 22px); }
 }
+/* the daily challenge strip above the doors: links to daily.html, shows whether today's board is still waiting */
+.daily-bar { display: flex; align-items: center; gap: 12px; max-width: 760px; margin-bottom: 16px; padding: 12px 16px; border-radius: 16px; text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, #e0565b, #a8324a); box-shadow: 0 6px 16px -8px #a8324a; }
+.daily-bar i { font-style: normal; font-size: 34px; line-height: 1; }
+.daily-bar b { display: block; font: 800 21px var(--display); }
+.daily-bar span { font-size: 15px; opacity: .92; }
+.daily-bar::after { content: "‹"; margin-inline-start: auto; font: 800 28px var(--display); opacity: .8; }
+.daily-bar.played { background: linear-gradient(135deg, #5c6b7a, #3c4752); box-shadow: none; }
+@media (min-width: 861px) { .daily-bar { max-width: none; } }
+.wrap:has(#menu[hidden]) .daily-bar { display: none; }
+body.phone .daily-bar { flex: none; width: 100%; max-width: 560px; margin: 0 auto clamp(8px, 1.4vh, 14px); padding: 8px 16px; border-radius: 18px; }
+body.phone .daily-bar i { font-size: 28px; }
+body.phone .daily-bar b { font-size: 19px; }
 .setup { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 22px; max-width: 640px; }
 .field { display: grid; gap: 10px; }
 .field > label, .field > .lbl { font-weight: 700; }
@@ -269,6 +282,7 @@ svg.over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
   <button class="btn ghost" id="exitBtn" type="button" style="margin-bottom:12px" hidden>← יציאה למסך הפתיחה</button>
   <p class="err" id="crash" hidden></p>
 
+  <a class="daily-bar" id="dailyBar" href="daily.html"><i aria-hidden="true">📅</i><div><b>ציר היום</b><span id="dailyNote">3 סבבים · אתגר חדש כל יום</span></div></a>
   <section class="menu" id="menu">
     <button class="door" id="goBoard" type="button"><i aria-hidden="true">🐍</i><b>סולמות ונחשים</b><span id="boardNote"></span></button>
     <a class="door" href="quiz.html"><i aria-hidden="true">🎬</i><b>חידון אישי</b><span>כותבים שאלות משלכם ומקרינים אותן</span></a>
@@ -919,6 +933,7 @@ function showMenu() {
   $("game").hidden = $("setup").hidden = $("exitBtn").hidden = true; $("menu").hidden = false;
   document.body.classList.add("menu-on"); scrollTo(0, 0);   // the phone menu pins itself to the screen (CSS body.phone.menu-on)
   $("title").textContent = "משחקי ידע";
+  dailyBar();
   $("boardNote").textContent = unfinished ? "יש משחק באמצע: לחיצה תמשיך אותו" : "משחק לוח עם מאגר השאלות";
 }
 function showSetup() {
@@ -941,6 +956,23 @@ async function openBoard() {
   if (G.phase !== "question" && G.phase !== "done" || !G.q) { G.q = pickQuestion(); G.pick = null; G.phase = "question"; }
   showGame();
 }
+// ---------- the daily challenge strip: today's state from the daily page's saved results ----------
+function dailyBar() {
+  const bar = $("dailyBar"); if (!bar) return;
+  bar.onclick = e => { e.preventDefault(); location.assign("daily.html?v=" + Date.now()); };
+  try {
+    const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value;
+    const day = p.year + "-" + p.month + "-" + p.day;
+    const S = JSON.parse(localStorage.getItem("tl-daily") || "null");
+    const d = S && S.days && S.days[day];
+    if (d && d.res.length >= 3) {
+      const pts = d.res.reduce((s, ok, i) => s + (ok ? i + 1 : 0), 0);
+      bar.classList.add("played");
+      $("dailyNote").textContent = "✅ " + d.res.map(ok => ok ? "🟩" : "🟥").join("") + " · " + pts + "/6 · חוזרים מחר";
+    } else if (d && d.res.length) $("dailyNote").textContent = "באמצע: נשארו " + (3 - d.res.length) + " סבבים";
+  } catch (e) {}
+}
+dailyBar();
 // opened with a fresh address each time: always the latest version, not a cached copy
 document.querySelectorAll('a[href="quiz.html"], a[href="kids.html"], a[href="conquest.html"], a[href="memory.html"], a[href="timeline.html"]').forEach(a => {
   a.onclick = e => {

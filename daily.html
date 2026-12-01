@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ציר היום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* "ציר היום": a daily timeline challenge, the same for everyone on the same day (Israel time).
+   3 rounds; each round shows 5 dated events and one card to put among them. Round 1 is spread over decades, round 3 over a few years.
+   No server: every device builds the same boards from the date and questions/events.json; results stay in this browser. */
+:root {
+  --bg: #f3f1ec; --panel: #fdfcf9; --ink: #1f1c17; --muted: #6a6457; --line: #dcd6c8;
+  --accent: #b5541c; --accent-ink: #ffffff; --card: #ffffff;
+  --good: #1d7a46; --good-soft: #def2e5; --bad: #b3261e; --bad-soft: #f8e2df;
+  --display: "Rubik", "Segoe UI", Arial, sans-serif;
+  --body: "Assistant", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17150f; --panel: #211e17; --ink: #ece7dc; --muted: #a9a190; --line: #3a352a;
+    --accent: #e98a4f; --accent-ink: #1a120b; --card: #2e2a21;
+    --good: #5cc48a; --good-soft: #17301f; --bad: #f08a80; --bad-soft: #3a1f1d; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { height: 100dvh; display: flex; flex-direction: column; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.4; }
+.wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 560px; align-self: center;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1 { font: 800 24px var(--display); margin: 0; }
+h1 small { font: 700 16px var(--display); color: var(--muted); margin-inline-start: 6px; }
+.back { color: var(--accent); font-weight: 700; text-decoration: none; padding: 6px 2px; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.btn { font: 700 18px var(--body); padding: 11px 18px; border-radius: 10px; cursor: pointer; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:focus-visible, .ins:focus-visible, .ev:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* rounds: three dots, the current one highlighted */
+.rounds { display: flex; gap: 8px; justify-content: center; }
+.rounds span { flex: 1; max-width: 150px; text-align: center; border: 2px solid var(--line); border-radius: 10px; padding: 4px 6px; font: 700 14px var(--display); color: var(--muted); }
+.rounds span b { display: block; font: 800 16px var(--display); color: var(--ink); }
+.rounds span.now { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.rounds span.ok { border-color: var(--good); background: var(--good-soft); }
+.rounds span.no { border-color: var(--bad); background: var(--bad-soft); }
+.msg { text-align: center; font: 700 17px var(--display); min-height: 1.4em; margin: 0; }
+.msg.ok { color: var(--good); } .msg.no { color: var(--bad); }
+
+/* the board: top = oldest; a + before, between and after the cards */
+.end-lbl { color: var(--muted); font: 700 14px var(--display); text-align: center; }
+.board { display: flex; flex-direction: column; gap: 4px; }
+.ins { display: flex; min-height: 42px; border-radius: 9px; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  color: var(--accent); font: 800 16px var(--display); cursor: pointer; align-items: center; justify-content: center; gap: 6px; }
+.ins b { font-size: 24px; line-height: 1; }
+.ins:active { background: var(--accent); color: #fff; border-style: solid; }
+body.done .ins { display: none; }
+.ev { border-radius: 8px; background: var(--card); border: 2px solid var(--line); padding: 6px 10px; display: grid; grid-template-columns: 1fr auto;
+  grid-template-areas: "cat date" "t date"; column-gap: 10px; align-items: center; font-weight: 600; line-height: 1.25; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.ev .cat { grid-area: cat; font: 500 13px var(--display); color: var(--muted); }
+.ev .t { grid-area: t; }
+.ev .date { grid-area: date; font: 800 17px var(--display); color: var(--accent); text-align: end; max-width: 7.5em; }
+body.done .ev { cursor: pointer; }
+body.done .ev .cat::after { content: " · 📖"; }
+.ev.new { border-width: 3px; }
+.ev.new.ok { border-color: var(--good); background: var(--good-soft); animation: pop .5s; }
+.ev.new.no { border-color: var(--bad); background: var(--bad-soft); animation: shake .45s; }
+.ev.ghost { opacity: .55; border-style: dashed; border-color: var(--bad); background: transparent; }
+.ev.ghost .date { color: var(--bad); }
+@keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+@keyframes shake { 0%,100% { transform: none; } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+/* the card to place, fixed at the bottom */
+.dock { flex: none; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgb(0 0 0 / .12);
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+.dock > * { max-width: 560px; margin-inline: auto; }
+.dock .lbl { font: 700 14px var(--display); color: var(--muted); margin-bottom: 4px; }
+.hand { border: 3px solid var(--accent); border-radius: 12px; background: var(--card); padding: 10px 12px; }
+.hand .cat { font: 500 14px var(--display); color: var(--muted); }
+.hand .t { font: 700 20px var(--body); line-height: 1.3; }
+.dock .next { width: 100%; font-size: 19px; padding: 13px; }
+
+/* end of the day */
+.sum { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; text-align: center; }
+.sum .sq { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
+.sum .pts { font: 800 28px var(--display); }
+.sum .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sum .row div { border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+.sum .row b { display: block; font: 800 22px var(--display); }
+.sum .row span { color: var(--muted); font: 600 13px var(--display); }
+.sum .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sum .tmr { color: var(--muted); font: 600 15px var(--display); }
+.sum .tmr b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sum .copied { color: var(--good); font: 700 15px var(--display); min-height: 1.2em; }
+.recap h3 { font: 800 18px var(--display); margin: 8px 0 4px; }
+.recap .note { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+
+.story-pop { position: fixed; inset: 0; z-index: 45; background: rgb(0 0 0 / .45); display: grid; place-items: center; padding: 16px; }
+.story-pop .box { background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; width: 100%; max-width: 540px; max-height: 85vh; overflow-y: auto;
+  padding: 16px 18px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgb(0 0 0 / .3); }
+.story-pop .cat { color: var(--muted); font: 600 14px var(--display); }
+.story-pop h3 { font: 800 20px var(--display); margin: 0; line-height: 1.3; }
+.story-pop .dt { color: var(--accent); font: 800 16px var(--display); }
+.story-pop p { margin: 0; font-size: 17px; line-height: 1.6; }
+.story-pop p.none { color: var(--muted); }
+.story-pop a { color: var(--accent); font: 700 15px var(--display); }
+.story-pop .btn { justify-self: center; margin-top: 4px; }
+.err { color: var(--bad); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📅 ציר היום <small id="today"></small></h1>
+    <a class="back" href="index.html" target="_top">← לתפריט</a>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <div class="rounds" id="rounds"></div>
+  <p class="msg" id="msg"></p>
+  <div id="play">
+    <div class="end-lbl">▲ מוקדם יותר</div>
+    <div class="board" id="board"></div>
+    <div class="end-lbl">▼ מאוחר יותר</div>
+  </div>
+  <section class="sum" id="sum" hidden></section>
+  <section class="recap" id="recap" hidden></section>
+</div>
+<div class="dock" id="dock" hidden></div>
+<div class="story-pop" id="storyPop" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+// each round: points, how far (in years) the board may reach from the card, and how well known the card to place must be
+const ROUNDS = [
+  { pts: 1, span: 40, fame: 2, name: "סבב 1" },
+  { pts: 2, span: 12, fame: 3, name: "סבב 2" },
+  { pts: 3, span: 3,  fame: 3, name: "סבב 3" },
+];
+const BOARD = 5;
+const KEY = "tl-daily";
+
+// ---------- the day, by Israel time, so everyone gets the same boards ----------
+function israelParts(d = new Date()) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d)) p[x.type] = x.value;
+  return p;
+}
+const qs = new URLSearchParams(location.search);
+const PREVIEW = /^\d{4}-\d{2}-\d{2}$/.test(qs.get("d") || "") ? qs.get("d") : null;   // ?d=2026-12-05 shows another day, without saving
+function todayKey() { const p = israelParts(); return `${p.year}-${p.month}-${p.day}`; }
+const DAY = PREVIEW || todayKey();
+const dayLabel = k => { const [, m, d] = k.split("-").map(Number); return `${d} ב${MONTHS[m - 1]}`; };
+function addDays(k, n) { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+// ---------- a random sequence that is the same on every device for the same day ----------
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------- dates ----------
+function fmt(e) {
+  const yr = e.y < 0 ? `${-e.y} לפנה״ס` : String(e.y);
+  return e.d ? `${e.d} ב${MONTHS[e.m - 1]} ${yr}` : e.m ? `${MONTHS[e.m - 1]} ${yr}` : yr;
+}
+// negative = a before b; 0 = can't tell apart (same year and one lacks a month, etc.)
+function cmp(a, b) {
+  if (a.y !== b.y) return a.y - b.y;
+  if (!a.m || !b.m) return 0;
+  if (a.m !== b.m) return a.m - b.m;
+  if (!a.d || !b.d) return 0;
+  return a.d - b.d;
+}
+
+// ---------- building the day's three boards ----------
+// the card's right place is spread evenly (0..5 cards before it); no two cards on a board may share a date that can't be told apart
+function buildDay(bank) {
+  const used = new Set(), out = [];
+  ROUNDS.forEach((R, ri) => {
+    const r = rng(hash(DAY + "|" + ri));
+    const cands = shuffle(bank.filter(e => e.f <= R.fame), r);
+    for (const h of cands) {
+      if (used.has(h.t)) continue;
+      const near = bank.filter(e => e !== h && !used.has(e.t) && Math.abs(e.y - h.y) <= R.span && cmp(e, h) !== 0);
+      const before = shuffle(near.filter(e => cmp(e, h) < 0), r), after = shuffle(near.filter(e => cmp(e, h) > 0), r);
+      const pick = (list, n, chosen) => { const got = []; for (const e of list) { if (got.length === n) break; if (chosen.concat(got).every(c => cmp(c, e) !== 0)) got.push(e); } return got.length === n ? got : null; };
+      let board = null;
+      for (const k of shuffle([0, 1, 2, 3, 4, 5], r)) {
+        const b = pick(before, k, []); if (!b) continue;
+        const a = pick(after, BOARD - k, b); if (!a) continue;
+        board = b.concat(a); break;
+      }
+      if (!board) continue;
+      board.sort(cmp);
+      [h, ...board].forEach(e => used.add(e.t));
+      out.push({ hand: h, board });
+      return;
+    }
+  });
+  return out;
+}
+
+// ---------- saved results (this browser only) ----------
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { days: {} }; } catch (e) { return { days: {} }; } }
+function save(s) { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+let S = load();
+let today = PREVIEW ? { res: [], picks: [] } : (S.days[DAY] = S.days[DAY] || { res: [], picks: [] });
+// days in a row with a played day, ending today (or yesterday, if today is not finished yet)
+function streak() {
+  let k = S.days[DAY] && S.days[DAY].res.length === ROUNDS.length ? DAY : addDays(DAY, -1), n = 0;
+  while (S.days[k] && S.days[k].res.length === ROUNDS.length) { n++; k = addDays(k, -1); }
+  return n;
+}
+const dayPts = d => d.res.reduce((s, ok, i) => s + (ok ? ROUNDS[i].pts : 0), 0);
+const monthPts = () => Object.entries(S.days).filter(([k]) => k.slice(0, 7) === DAY.slice(0, 7)).reduce((s, [, d]) => s + dayPts(d), 0);
+const MAX = ROUNDS.reduce((s, R) => s + R.pts, 0);
+
+// ---------- sound ----------
+let ac = null;
+function tone(notes) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    let t = ac.currentTime;
+    for (const [f, d] of notes) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.start(t); o.stop(t + d); t += d * .8;
+    }
+  } catch (e) {}
+}
+const sGood = () => tone([[523, .12], [784, .2]]);
+const sBad = () => { tone([[220, .18], [165, .3]]); try { navigator.vibrate?.(120); } catch (e) {} };
+
+// ---------- drawing ----------
+let DAYS = [];        // the three rounds
+let round = 0;        // the round on screen
+function evEl(e, cls = "") {
+  const d = document.createElement("div");
+  d.className = "ev " + cls;
+  d.innerHTML = `<span class="cat"></span><span class="t"></span><span class="date"></span>`;
+  d.querySelector(".cat").textContent = e.cat || "";
+  d.querySelector(".t").textContent = e.t;
+  d.querySelector(".date").textContent = fmt(e);
+  d.onclick = () => { if (document.body.classList.contains("done")) showStory(e); };
+  return d;
+}
+function drawRounds() {
+  $("rounds").innerHTML = "";
+  ROUNDS.forEach((R, i) => {
+    const s = document.createElement("span");
+    const r = today.res[i];
+    s.className = r === undefined ? (i === round ? "now" : "") : r ? "ok" : "no";
+    s.innerHTML = `<b></b>`;
+    s.querySelector("b").textContent = r === undefined ? R.name : r ? "🟩 " + R.name : "🟥 " + R.name;
+    s.append(R.pts === 1 ? "נקודה אחת" : `${R.pts} נקודות`);
+    $("rounds").appendChild(s);
+  });
+}
+// draw round i; if it was already answered, show the answer
+function drawRound(i) {
+  round = i;
+  const D = DAYS[i], answered = today.res[i] !== undefined;
+  document.body.classList.toggle("done", answered);
+  drawRounds();
+  const b = $("board"); b.innerHTML = "";
+  const right = D.board.filter(e => cmp(e, D.hand) < 0).length;   // the card's place: how many board cards come before it
+  const chose = today.picks[i];
+  for (let k = 0; k <= BOARD; k++) {
+    if (!answered) {
+      const plus = document.createElement("button");
+      plus.type = "button"; plus.className = "ins";
+      plus.innerHTML = k === 0 ? "<b>+</b> לפני כולם" : k === BOARD ? "<b>+</b> אחרי כולם" : "<b>+</b> כאן";
+      plus.onclick = () => answer(k);
+      b.appendChild(plus);
+    } else {
+      if (k === right) b.appendChild(evEl(D.hand, "new " + (today.res[i] ? "ok" : "no")));
+      if (k === chose && !today.res[i]) { const g = evEl(D.hand, "ghost"); g.querySelector(".date").textContent = "✗ כאן שמתם"; b.appendChild(g); }
+    }
+    if (k < BOARD) b.appendChild(evEl(D.board[k]));
+  }
+  const msg = $("msg");
+  if (!answered) { msg.className = "msg"; msg.textContent = "איפה הקלף שלמטה? הקישו על + במקום הנכון"; }
+  else if (today.res[i]) { msg.className = "msg ok"; msg.textContent = `✓ נכון! +${ROUNDS[i].pts}`; }
+  else { msg.className = "msg no"; msg.textContent = "✗ לא נכון. המקום הנכון מסומן"; }
+  drawDock();
+}
+function drawDock() {
+  const dock = $("dock"), D = DAYS[round], answered = today.res[round] !== undefined;
+  dock.hidden = false; dock.innerHTML = "";
+  if (!answered) {
+    const h = document.createElement("div"); h.className = "hand";
+    h.innerHTML = `<div class="cat"></div><div class="t"></div>`;
+    h.querySelector(".cat").textContent = "הקלף שלכם · " + (D.hand.cat || "");
+    h.querySelector(".t").textContent = D.hand.t;
+    dock.appendChild(h);
+  } else {
+    const n = document.createElement("button"); n.type = "button"; n.className = "btn next";
+    n.textContent = round < DAYS.length - 1 ? `ל${ROUNDS[round + 1].name} ←` : "לסיכום היום ←";
+    n.onclick = () => round < DAYS.length - 1 ? drawRound(round + 1) : finish();
+    const tip = document.createElement("div"); tip.className = "lbl"; tip.style.textAlign = "center"; tip.textContent = "📖 הקישו על קלף כדי לקרוא עליו";
+    dock.append(tip, n);
+  }
+}
+function answer(k) {
+  if (today.res[round] !== undefined) return;
+  const D = DAYS[round];
+  const ok = D.board.filter(e => cmp(e, D.hand) < 0).length === k;
+  today.res[round] = ok; today.picks[round] = k;
+  save(S);
+  ok ? sGood() : sBad();
+  drawRound(round);
+  $("board").querySelector(".ev.new")?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+// ---------- end of the day ----------
+const squares = () => today.res.map(ok => ok ? "🟩" : "🟥").join("");
+function shareText() {
+  const url = location.href.split(/[?#]/)[0];
+  return `📅 ציר היום · ${dayLabel(DAY)}\n${squares()} · ${dayPts(today)}/${MAX} נק׳ · 🔥${streak()}\n${url}`;
+}
+let tmr = null;
+function finish() {
+  document.body.classList.add("done");
+  $("play").hidden = true; $("dock").hidden = true; $("msg").textContent = "";
+  drawRounds();
+  const box = $("sum"); box.hidden = false;
+  box.innerHTML = `<div class="sq"></div><div class="pts"></div>
+    <div class="row"><div><b id="sStreak"></b><span>🔥 ימים ברצף</span></div><div><b id="sMonth"></b><span>נקודות החודש</span></div><div><b id="sDays"></b><span>ימים ששיחקתם</span></div></div>
+    <div class="btns"><button class="btn" id="shareBtn" type="button">📤 שתפו את התוצאה</button><button class="btn ghost" id="copyBtn" type="button">העתקה</button></div>
+    <div class="copied" id="copied"></div>
+    <div class="tmr">ציר חדש בעוד <b id="left"></b></div>`;
+  box.querySelector(".sq").textContent = squares();
+  box.querySelector(".pts").textContent = `${dayPts(today)} מתוך ${MAX} נקודות`;
+  $("sStreak").textContent = PREVIEW ? "–" : streak();
+  $("sMonth").textContent = PREVIEW ? "–" : monthPts();
+  $("sDays").textContent = PREVIEW ? "–" : Object.values(S.days).filter(d => d.res.length === ROUNDS.length).length;
+  $("shareBtn").onclick = async () => {
+    const text = shareText();
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  };
+  $("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(shareText()); $("copied").textContent = "✓ הועתק. אפשר להדביק בוואטסאפ"; }
+    catch (e) { $("copied").textContent = "לא הצלחתי להעתיק"; }
+  };
+  const tickLeft = () => {
+    const p = israelParts(), s = 86400 - (+p.hour * 3600 + +p.minute * 60 + +p.second);
+    if (!PREVIEW && todayKey() !== DAY) return location.reload();
+    $("left").textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, "0")).join(":");
+  };
+  tickLeft(); clearInterval(tmr); tmr = setInterval(tickLeft, 1000);
+  // the three boards again, with all the dates, so every card's story can be read
+  const rc = $("recap"); rc.hidden = false; rc.innerHTML = `<p class="note">📖 הקישו על קלף כדי לקרוא עליו</p>`;
+  DAYS.forEach((D, i) => {
+    const h = document.createElement("h3"); h.textContent = `${today.res[i] ? "🟩" : "🟥"} ${ROUNDS[i].name}`;
+    const b = document.createElement("div"); b.className = "board";
+    D.board.concat([D.hand]).sort(cmp).forEach(e => b.appendChild(evEl(e, e === D.hand ? "new " + (today.res[i] ? "ok" : "no") : "")));
+    rc.append(h, b);
+  });
+}
+
+// ---------- a card's story ----------
+let EXP = null;
+const loadExp = () => EXP ? Promise.resolve(EXP) : fetch("questions/expand.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : { x: {} }).then(d => (EXP = d.x || {})).catch(() => (EXP = {}));
+const searchUrl = e => "https://www.google.com/search?hl=iw&q=" + encodeURIComponent(e.t.replace(/["״]/g, "") + " " + (e.y < 0 ? -e.y + " לפנה״ס" : e.y));
+function showStory(e) {
+  if (!EXP) return void loadExp().then(() => showStory(e));
+  const box = $("storyPop"), story = EXP[e.t];
+  box.innerHTML = `<div class="box" role="dialog" aria-modal="true"><span class="cat"></span><h3></h3><span class="dt"></span><p></p><a target="_blank" rel="noopener">לחיפוש ברשת ←</a><button class="btn" type="button">סגירה</button></div>`;
+  box.querySelector(".cat").textContent = (story ? "📖 " : "") + (e.cat || "");
+  box.querySelector("h3").textContent = e.t;
+  box.querySelector(".dt").textContent = fmt(e);
+  const p = box.querySelector("p"); p.textContent = story || "לקלף הזה עוד אין סיפור. אפשר לחפש עליו ברשת."; p.classList.toggle("none", !story);
+  box.querySelector("a").href = searchUrl(e);
+  box.querySelector(".btn").onclick = () => (box.hidden = true);
+  box.hidden = false; box.querySelector(".btn").focus();
+}
+$("storyPop").onclick = ev => { if (ev.target === ev.currentTarget) ev.currentTarget.hidden = true; };
+document.addEventListener("keydown", k => { if (k.key === "Escape") $("storyPop").hidden = true; });
+
+// ---------- start ----------
+$("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
+fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
+  const bank = (d.events || d).filter(e => !e.approx && typeof e.y === "number");
+  DAYS = buildDay(bank);
+  if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
+  loadExp();
+  const next = today.res.length;
+  if (next >= ROUNDS.length) finish();
+  else drawRound(next);
+}).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
+</script>
+</body>
+</html>
