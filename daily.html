@@ -139,6 +139,12 @@ body.done .ev .cat::after { content: " · 📖"; }
 .sheet input:focus { outline: none; border-color: var(--accent); }
 .sheet .say { min-height: 1.3em; font: 700 15px var(--display); color: var(--bad); }
 .sheet .pin { font: 800 44px var(--display); letter-spacing: 10px; text-align: center; color: var(--accent); }
+.sheet .box.wide { max-width: 680px; }
+.adm { width: 100%; border-collapse: collapse; font: 600 15px var(--body); }
+.adm th, .adm td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.adm th { font: 800 14px var(--display); color: var(--muted); }
+.adm td.pin4 { font: 800 18px var(--display); letter-spacing: 3px; color: var(--accent); }
+.adm-wrap { overflow-x: auto; }
 .sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
@@ -146,7 +152,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -169,11 +175,12 @@ body.done .ev .cat::after { content: " · 📖"; }
 const onlineP = Promise.race([new Promise(r => (window.__onlineReady = r)), new Promise(r => setTimeout(() => r(null), 6000))]);
 const $ = id => document.getElementById(id);
 const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-// each round: points, how far (in years) the board may reach from the card, and how well known the card to place must be
+// each round: points, how far (in years) the board may reach from the card, how well known the card to place must be (fame)
+// and how well known the board's cards must be (board). Same levels as the short timeline game: 1 = very famous, 2 = famous
 const ROUNDS = [
-  { pts: 1, span: 40, fame: 2, name: "סבב 1" },
-  { pts: 2, span: 12, fame: 3, name: "סבב 2" },
-  { pts: 3, span: 3,  fame: 3, name: "סבב 3" },
+  { pts: 1, span: 100, fame: 1, board: 1, name: "סבב 1" },
+  { pts: 2, span: 50,  fame: 2, board: 2, name: "סבב 2" },
+  { pts: 3, span: 20,  fame: 2, board: 2, name: "סבב 3" },
 ];
 const BOARD = 5;
 // results are kept per nickname on this device ("tl-daily:<uid>"), and under "tl-daily" for play without a nickname;
@@ -224,7 +231,7 @@ function buildDay(bank) {
     const cands = shuffle(bank.filter(e => e.f <= R.fame), r);
     for (const h of cands) {
       if (used.has(h.t)) continue;
-      const near = bank.filter(e => e !== h && !used.has(e.t) && Math.abs(e.y - h.y) <= R.span && cmp(e, h) !== 0);
+      const near = bank.filter(e => e !== h && e.f <= (R.board || 9) && !used.has(e.t) && Math.abs(e.y - h.y) <= R.span && cmp(e, h) !== 0);
       const before = shuffle(near.filter(e => cmp(e, h) < 0), r), after = shuffle(near.filter(e => cmp(e, h) > 0), r);
       const pick = (list, n, chosen) => { const got = []; for (const e of list) { if (got.length === n) break; if (chosen.concat(got).every(c => cmp(c, e) !== 0)) got.push(e); } return got.length === n ? got : null; };
       let board = null;
@@ -332,7 +339,7 @@ function drawRounds() {
 }
 // seconds for each round: the board and the card appear only when the round starts, and the clock keeps running
 // through a reload (the start time is saved), so there is no time to look the answer up elsewhere
-const LIMIT = 20;
+const LIMIT = 30;
 let clock = null;
 // draw round i: first a "start" screen, then the board with the clock; if it was already answered, show the answer
 function drawRound(i) {
@@ -554,6 +561,57 @@ function openSheet() {
   $("shClose").onclick = () => (sh.hidden = true);
   sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
 }
+// ---------- settings (manager only): every nickname and its code ----------
+// The manager signs in with the password of the account admin@players.mygames.app (made once in the Firebase console,
+// Authentication → Users → Add user; the page can't create it, so no player can make themselves manager); only it may read the codes.
+async function openAdmin() {
+  const sh = $("sheet"), A = O.admin;
+  sh.hidden = false;
+  sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
+  sh.innerHTML = `<div class="box wide" role="dialog" aria-modal="true"><h3>⚙️ הגדרות</h3><p class="muted">טוען...</p></div>`;
+  const box = sh.querySelector(".box");
+  if (!(await A.signedIn())) {
+    box.innerHTML = `<h3>⚙️ הגדרות: כניסת מנהל</h3>
+      <p class="muted">המסך הזה מראה את כל הכינויים והקודים שלהם. הוא נפתח רק עם סיסמת המנהל.</p>
+      <fieldset><legend>כניסה</legend><input id="aPw" type="password" placeholder="סיסמת מנהל" autocomplete="current-password"><button class="btn" id="aGo" type="button">כניסה</button></fieldset>
+      <div class="say" id="aSay"></div>
+      <div class="row2"><button class="btn ghost" id="aClose" type="button">סגירה</button></div>`;
+    const say = t => ($("aSay").textContent = t);
+    $("aClose").onclick = () => (sh.hidden = true);
+    $("aGo").onclick = async () => {
+      say("רגע...");
+      try { await A.login($("aPw").value); openAdmin(); }
+      catch (e) { say(e.message === "slow" ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות" : "הסיסמה לא נכונה"); }
+    };
+    $("aPw").onkeydown = k => { if (k.key === "Enter") $("aGo").click(); };
+    return;
+  }
+  const closeOut = () => {
+    $("aClose").onclick = () => (sh.hidden = true);
+    $("aOut").onclick = async () => { await A.logout(); sh.hidden = true; };
+  };
+  let rows;
+  try { rows = await A.players(DAY.slice(0, 7)); }
+  catch (e) {
+    box.innerHTML = `<h3>⚙️ הגדרות</h3><p class="say">לא הצלחתי לקרוא את הכינויים. צריך לעדכן את החוקים ב-Firebase (הקובץ firestore.rules).</p>
+      <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button><button class="btn ghost" id="aOut" type="button">יציאת מנהל</button></div>`;
+    closeOut();
+    return;
+  }
+  const joined = ms => ms ? new Date(ms).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", year: "2-digit" }) : "–";
+  const noPin = rows.filter(r => !r.pin).length;
+  const tr = r => `<tr data-n="${esc(r.nick.toLowerCase())}"><td>${esc(r.nick)}</td><td class="pin4">${r.pin ? esc(r.pin) : "–"}</td>`
+    + `<td>${joined(r.joined)}</td><td>${r.days}</td><td>${r.monthPts}</td><td>${r.last ? dayLabel(r.last) : "–"}</td></tr>`;
+  box.innerHTML = `<h3>⚙️ הגדרות: ${rows.length} כינויים</h3>
+    <input id="aFind" placeholder="חיפוש כינוי" autocomplete="off">
+    <div class="adm-wrap"><table class="adm"><thead><tr><th>כינוי</th><th>קוד</th><th>הצטרף</th><th>ימים</th><th>נק׳ החודש</th><th>שיחק לאחרונה</th></tr></thead>
+    <tbody>${rows.map(tr).join("")}</tbody></table></div>
+    ${noPin ? `<p class="muted">${noPin} כינויים בלי קוד (–): הקוד יופיע כשהם ייכנסו שוב למשחק מהמכשיר שלהם.</p>` : ""}
+    <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button><button class="btn ghost" id="aOut" type="button">יציאת מנהל</button></div>`;
+  $("aFind").oninput = () => { const q = $("aFind").value.trim().toLowerCase(); box.querySelectorAll("tbody tr").forEach(t => (t.hidden = !!q && !t.dataset.n.includes(q))); };
+  closeOut();
+}
+
 // after the day's three rounds: send the result (once) and show the tables
 let tab = "day";
 async function showTables() {
@@ -609,6 +667,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   loadExp();
   O = await onlineP;
   updateWho();
+  if (O && O.admin && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
   useStore(O && O.me() ? O.me().uid : null);
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;

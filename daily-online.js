@@ -6,14 +6,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, writeBatch, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-const app = initializeApp({
+const CONFIG = {
   apiKey: "AIzaSyDmeL6QRYZ08zxnrEHWcqgmfjkn_ujU6-8",
   authDomain: "mygames-7533b.firebaseapp.com",
   projectId: "mygames-7533b",
   storageBucket: "mygames-7533b.firebasestorage.app",
   messagingSenderId: "697952860152",
   appId: "1:697952860152:web:53e637b1f74252344bc80d",
-});
+};
+const app = initializeApp(CONFIG);
 const auth = getAuth(app), db = getFirestore(app);
 
 const clean = s => String(s || "").trim().replace(/\s+/g, " ");
@@ -35,6 +36,11 @@ export function checkNick(nick) {
 }
 
 let me = null;   // { uid, nick }
+// pins/{uid}: the nickname's 4-digit code, so the manager's settings screen can show it (only the admin account may read it)
+async function savePin(pin) {
+  if (!me || !/^d{4}$/.test(pin || "")) return;
+  try { await setDoc(doc(db, "pins", me.uid), { nick: me.nick, pin, at: serverTimestamp() }); } catch (e) {}
+}
 async function profile(uid) {
   const s = await getDoc(doc(db, "players", uid));
   return s.exists() ? { uid, nick: s.data().nick } : null;
@@ -62,6 +68,7 @@ const Online = {
     try { me = await claim(cred.user.uid, nick); }
     catch (e) { await signOut(auth).catch(() => {}); me = null; throw new Error("taken"); }
     try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
+    await savePin(pin);
     return pin;
   },
   // existing nickname on this device: nickname + code
@@ -73,6 +80,7 @@ const Online = {
     me = await profile(cred.user.uid) || await claim(cred.user.uid, nick).catch(() => null);
     if (!me) { await signOut(auth).catch(() => {}); throw new Error("bad"); }
     try { localStorage.setItem(PIN_KEY, String(pin).trim()); } catch (e) {}
+    await savePin(String(pin).trim());
     return me;
   },
   async logout() { await signOut(auth); me = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {} },
@@ -115,9 +123,44 @@ const Online = {
 };
 window.Online = Online;
 
+// ---------- the manager's settings screen ----------
+// A separate Firebase app instance, so signing in as the manager doesn't sign out the nickname playing on this device.
+// The manager is the account ADMIN_EMAIL; firestore.rules lets only it read pins.
+const ADMIN_EMAIL = "admin@players.mygames.app";
+const adminApp = initializeApp(CONFIG, "admin");
+const adminAuth = getAuth(adminApp), adminDb = getFirestore(adminApp);
+Online.admin = {
+  async signedIn() { await adminAuth.authStateReady(); return !!adminAuth.currentUser; },
+  async login(pw) {
+    try { await signInWithEmailAndPassword(adminAuth, ADMIN_EMAIL, pw); }
+    catch (e) { if (e.code === "auth/too-many-requests") throw new Error("slow"); throw new Error("bad"); }
+  },
+  async logout() { await signOut(adminAuth); },
+  // every nickname: [{ uid, nick, pin, joined, days, pts, monthPts, last }], newest first
+  async players(month) {
+    const [pl, pins, sc] = await Promise.all([
+      getDocs(collection(adminDb, "players")),
+      getDocs(collection(adminDb, "pins")),
+      getDocs(collection(adminDb, "scores")),
+    ]);
+    const pinOf = new Map(pins.docs.map(d => [d.id, d.data().pin]));
+    const by = new Map(pl.docs.map(d => {
+      const p = d.data();
+      return [d.id, { uid: d.id, nick: p.nick, pin: pinOf.get(d.id) || "", joined: p.at && p.at.toMillis ? p.at.toMillis() : 0, days: 0, pts: 0, monthPts: 0, last: "" }];
+    }));
+    for (const d of sc.docs) {
+      const r = d.data(), x = by.get(r.uid); if (!x) continue;
+      x.days++; x.pts += r.pts; if (r.month === month) x.monthPts += r.pts; if (r.day > x.last) x.last = r.day;
+    }
+    return [...by.values()].sort((a, b) => b.joined - a.joined);
+  },
+};
+
 // tell the page once Firebase knows who was signed in on this device (later sign-ins go through register/login above)
 const stop = onAuthStateChanged(auth, async u => {
   stop();
   try { me = u ? await profile(u.uid) : null; } catch (e) { me = null; }
+  // nicknames made before the settings screen existed: their code reaches the manager the next time they open the game
+  if (me) savePin(Online.pin());
   if (window.__onlineReady) window.__onlineReady(Online);
 });
