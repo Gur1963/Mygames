@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="16781b113f">
+<meta name="build" content="cd9382a450">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -972,7 +972,7 @@ function dailyBar() {
   try {
     const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value;
     const day = p.year + "-" + p.month + "-" + p.day;
-    const S = JSON.parse(localStorage.getItem("tl-daily") || "null");
+    const S = JSON.parse(localStorage.getItem(localStorage.getItem("tl-daily-key") || "tl-daily") || "null");
     const d = S && S.days && S.days[day];
     if (d && d.res.length >= 3) {
       const pts = d.res.reduce((s, ok, i) => s + (ok ? i + 1 : 0), 0);

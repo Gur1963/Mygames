@@ -175,7 +175,10 @@ const ROUNDS = [
   { pts: 3, span: 3,  fame: 3, name: "סבב 3" },
 ];
 const BOARD = 5;
-const KEY = "tl-daily";
+// results are kept per nickname on this device ("tl-daily:<uid>"), and under "tl-daily" for play without a nickname;
+// "tl-daily-key" tells the main menu which of them is in use
+const BASE = "tl-daily";
+let KEY = BASE;
 
 // ---------- the day, by Israel time, so everyone gets the same boards ----------
 function israelParts(d = new Date()) {
@@ -240,10 +243,26 @@ function buildDay(bank) {
 }
 
 // ---------- saved results (this browser only) ----------
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { days: {} }; } catch (e) { return { days: {} }; } }
+function load(k = KEY) { try { return JSON.parse(localStorage.getItem(k)) || { days: {} }; } catch (e) { return { days: {} }; } }
 function save(s) { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 let S = load();
 let today = PREVIEW ? { res: [], picks: [] } : (S.days[DAY] = S.days[DAY] || { res: [], picks: [] });
+// switch to the results of the nickname signed in on this device (null = no nickname)
+function useStore(uid) {
+  KEY = uid ? BASE + ":" + uid : BASE;
+  S = load();
+  today = PREVIEW ? { res: [], picks: [] } : (S.days[DAY] = S.days[DAY] || { res: [], picks: [] });
+  try { if (!PREVIEW) localStorage.setItem("tl-daily-key", KEY); } catch (e) {}
+}
+// a new nickname takes today's result played on this device without a nickname, so it reaches the table
+function moveTodayTo(uid) {
+  const anon = load(BASE), d = anon.days[DAY];
+  if (!d || d.res.length < ROUNDS.length) return;
+  const k = BASE + ":" + uid, mine = load(k);
+  if (!mine.days[DAY] || mine.days[DAY].res.length < ROUNDS.length) mine.days[DAY] = d;
+  delete anon.days[DAY];
+  try { localStorage.setItem(k, JSON.stringify(mine)); localStorage.setItem(BASE, JSON.stringify(anon)); } catch (e) {}
+}
 // days in a row with a played day, ending today (or yesterday, if today is not finished yet)
 function streak() {
   let k = S.days[DAY] && S.days[DAY].res.length === ROUNDS.length ? DAY : addDays(DAY, -1), n = 0;
@@ -430,6 +449,11 @@ async function syncDays() {
     }
     save(S);
     today = S.days[DAY];
+    // today's play without a nickname on this device is already counted for this nickname: don't pass it to the next one
+    if (today.res.length === ROUNDS.length) {
+      const anon = load(BASE);
+      if (anon.days[DAY]) { delete anon.days[DAY]; try { localStorage.setItem(BASE, JSON.stringify(anon)); } catch (e) {} }
+    }
   } catch (e) {}
 }
 function updateWho() {
@@ -466,6 +490,7 @@ function openSheet() {
       say("רגע...");
       try {
         const pin = await O.register(nick);
+        moveTodayTo(O.me().uid);
         sh.querySelector(".box").innerHTML = `<h3>✓ הכינוי שלכם: ${esc(O.me().nick)}</h3>
           <p>זה הקוד הסודי שלכם. <b>רשמו אותו!</b> בעזרתו נכנסים לכינוי מנייד אחר:</p><div class="pin">${esc(pin)}</div>
           <p class="muted">אפשר לראות אותו שוב בכל זמן בלחיצה על הכינוי למעלה.</p>
@@ -532,6 +557,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   loadExp();
   O = await onlineP;
   updateWho();
+  useStore(O && O.me() ? O.me().uid : null);
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
