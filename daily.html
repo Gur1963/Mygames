@@ -601,7 +601,7 @@ async function openAdmin() {
     if (!confirm(`למחוק את הכינוי "${b.dataset.k}" ואת כל התוצאות שלו?\nאי אפשר לבטל את זה. אחרי המחיקה אפשר להירשם שוב באותו שם.`)) return;
     $("aSay").textContent = "מוחק...";
     try { await A.remove(b.dataset.u); openAdmin(); }
-    catch (e) { $("aSay").textContent = "המחיקה לא הצליחה. ייתכן שצריך להדביק את החוקים החדשים ב-Firebase."; }
+    catch (e) { $("aSay").textContent = "המחיקה לא הצליחה (" + (e.code || e.message || e) + "). נסו לרענן את הדף ולנסות שוב."; }
   }));
   closeOut();
 }
@@ -672,6 +672,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   else drawRound(next);
 }).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
 </script>
-<script type="module" src="daily-online.js"></script>
+<!-- ?v=: raise it whenever daily-online.js changes, so a browser never pairs this page with an old cached copy (GitHub Pages: 10 min) -->
+<script type="module" src="daily-online.js?v=3"></script>
 </body>
 </html>
