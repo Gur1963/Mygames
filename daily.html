@@ -600,7 +600,7 @@ async function openAdmin() {
   box.querySelectorAll(".del").forEach(b => (b.onclick = async () => {
     if (!confirm(`למחוק את הכינוי "${b.dataset.k}" ואת כל התוצאות שלו?\nאי אפשר לבטל את זה. אחרי המחיקה אפשר להירשם שוב באותו שם.`)) return;
     $("aSay").textContent = "מוחק...";
-    try { await A.remove(b.dataset.u); openAdmin(); }
+    try { await A.remove(b.dataset.u); openAdmin(); if (!$("lb").hidden) showTables(); }
     catch (e) { $("aSay").textContent = "המחיקה לא הצליחה (" + (e.code || e.message || e) + "). נסו לרענן את הדף ולנסות שוב."; }
   }));
   closeOut();
