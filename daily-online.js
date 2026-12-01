@@ -20,7 +20,16 @@ const auth = getAuth(app), db = getFirestore(app);
 const clean = s => String(s || "").trim().replace(/\s+/g, " ");
 const keyOf = nick => clean(nick).toLowerCase();
 const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join("");
-const emailOf = nick => "n" + hex(keyOf(nick)) + "@players.mygames.app";
+// gen: how many times the manager deleted this nickname. A deleted nickname's Firebase account can't be removed from the page,
+// so the next one to take the name gets a new account (…-g1@, -g2@ …). Nicknames never deleted keep the plain address.
+const emailOf = (nick, gen = 0) => "n" + hex(keyOf(nick)) + (gen ? "-g" + gen : "") + "@players.mygames.app";
+// the generation of a nickname: the one written in nicks/{key}, else the next free one (gens/{key}, written when the manager deletes)
+async function genOf(k) {
+  const n = await getDoc(doc(db, "nicks", k));
+  if (n.exists()) return { taken: true, gen: n.data().gen || 0 };
+  const g = await getDoc(doc(db, "gens", k));
+  return { taken: false, gen: g.exists() ? g.data().next || 0 : 0 };
+}
 const pwOf = pin => "tl-" + pin + "-mg";
 const PIN_KEY = "tl-daily-pin";
 // a few words a nickname may not contain; anything else that slips through can be deleted in the Firebase console
@@ -46,9 +55,9 @@ async function profile(uid) {
   return s.exists() ? { uid, nick: s.data().nick } : null;
 }
 // the nickname's two records: nicks/{key} keeps it unique, players/{uid} is what the tables show
-async function claim(uid, nick) {
+async function claim(uid, nick, gen = 0) {
   const n = clean(nick), k = keyOf(n), b = writeBatch(db);
-  b.set(doc(db, "nicks", k), { uid, at: serverTimestamp() });
+  b.set(doc(db, "nicks", k), gen ? { uid, gen, at: serverTimestamp() } : { uid, at: serverTimestamp() });
   b.set(doc(db, "players", uid), { nick: n, key: k, at: serverTimestamp() });
   await b.commit();
   return { uid, nick: n };
@@ -62,10 +71,12 @@ const Online = {
   async register(nick) {
     const bad = checkNick(nick); if (bad) throw new Error(bad);
     const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const g = await genOf(keyOf(nick));
+    if (g.taken) throw new Error("taken");
     let cred;
-    try { cred = await createUserWithEmailAndPassword(auth, emailOf(nick), pwOf(pin)); }
+    try { cred = await createUserWithEmailAndPassword(auth, emailOf(nick, g.gen), pwOf(pin)); }
     catch (e) { if (e.code === "auth/email-already-in-use") throw new Error("taken"); throw e; }
-    try { me = await claim(cred.user.uid, nick); }
+    try { me = await claim(cred.user.uid, nick, g.gen); }
     catch (e) { await signOut(auth).catch(() => {}); me = null; throw new Error("taken"); }
     try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
     await savePin(pin);
@@ -74,10 +85,11 @@ const Online = {
   // existing nickname on this device: nickname + code
   async login(nick, pin) {
     if (!/^\d{4}$/.test(String(pin).trim())) throw new Error("bad");
-    let cred;
-    try { cred = await signInWithEmailAndPassword(auth, emailOf(nick), pwOf(String(pin).trim())); }
+    let cred, g;
+    try { g = await genOf(keyOf(nick)); } catch (e) { throw new Error("bad"); }
+    try { cred = await signInWithEmailAndPassword(auth, emailOf(nick, g.gen), pwOf(String(pin).trim())); }
     catch (e) { if (e.code === "auth/too-many-requests") throw new Error("slow"); throw new Error("bad"); }
-    me = await profile(cred.user.uid) || await claim(cred.user.uid, nick).catch(() => null);
+    me = await profile(cred.user.uid) || await claim(cred.user.uid, nick, g.gen).catch(() => null);
     if (!me) { await signOut(auth).catch(() => {}); throw new Error("bad"); }
     try { localStorage.setItem(PIN_KEY, String(pin).trim()); } catch (e) {}
     await savePin(String(pin).trim());
@@ -146,6 +158,24 @@ Online.admin = {
       x.days++; x.pts += r.pts; if (r.month === month) x.monthPts += r.pts; if (r.day > x.last) x.last = r.day;
     }
     return [...by.values()].sort((a, b) => b.joined - a.joined);
+  },
+  // delete a nickname with its results and code; the name becomes free (the next one to take it gets a new account)
+  async remove(uid) {
+    const p = await getDoc(doc(db, "players", uid));
+    const k = p.exists() ? p.data().key : null;
+    const b = writeBatch(db);
+    if (k) {
+      const n = await getDoc(doc(db, "nicks", k));
+      if (n.exists() && n.data().uid === uid) {
+        b.delete(doc(db, "nicks", k));
+        b.set(doc(db, "gens", k), { next: (n.data().gen || 0) + 1 });
+      }
+    }
+    b.delete(doc(db, "players", uid));
+    b.delete(doc(db, "pins", uid));
+    const sc = await getDocs(query(collection(db, "scores"), where("uid", "==", uid)));
+    sc.docs.forEach(d => b.delete(d.ref));
+    await b.commit();
   },
 };
 

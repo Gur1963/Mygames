@@ -145,6 +145,8 @@ body.done .ev .cat::after { content: " · 📖"; }
 .adm th { font: 800 14px var(--display); color: var(--muted); }
 .adm td.pin4 { font: 800 18px var(--display); letter-spacing: 3px; color: var(--accent); }
 .adm-wrap { overflow-x: auto; }
+.adm .del { border: 0; background: transparent; font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.adm .del:hover { background: rgb(200 0 0 / .12); }
 .sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
@@ -584,14 +586,23 @@ async function openAdmin() {
   const joined = ms => ms ? new Date(ms).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", year: "2-digit" }) : "–";
   const noPin = rows.filter(r => !r.pin).length;
   const tr = r => `<tr data-n="${esc(r.nick.toLowerCase())}"><td>${esc(r.nick)}</td><td class="pin4">${r.pin ? esc(r.pin) : "–"}</td>`
-    + `<td>${joined(r.joined)}</td><td>${r.days}</td><td>${r.monthPts}</td><td>${r.last ? dayLabel(r.last) : "–"}</td></tr>`;
+    + `<td>${joined(r.joined)}</td><td>${r.days}</td><td>${r.monthPts}</td><td>${r.last ? dayLabel(r.last) : "–"}</td>`
+    + `<td>${r.uid === O.me().uid ? "" : `<button class="del" type="button" data-u="${esc(r.uid)}" data-k="${esc(r.nick)}" title="מחיקת הכינוי">🗑</button>`}</td></tr>`;
   box.innerHTML = `<h3>⚙️ הגדרות: ${rows.length} כינויים</h3>
     <input id="aFind" placeholder="חיפוש כינוי" autocomplete="off">
-    <div class="adm-wrap"><table class="adm"><thead><tr><th>כינוי</th><th>קוד</th><th>הצטרף</th><th>ימים</th><th>נק׳ החודש</th><th>שיחק לאחרונה</th></tr></thead>
+    <div class="adm-wrap"><table class="adm"><thead><tr><th>כינוי</th><th>קוד</th><th>הצטרף</th><th>ימים</th><th>נק׳ החודש</th><th>שיחק לאחרונה</th><th></th></tr></thead>
     <tbody>${rows.map(tr).join("")}</tbody></table></div>
     ${noPin ? `<p class="muted">${noPin} כינויים בלי קוד (–): הקוד יופיע כשהם ייכנסו שוב למשחק מהמכשיר שלהם.</p>` : ""}
+    <p class="muted">🗑 מוחק כינוי עם כל התוצאות שלו. השם מתפנה, ואפשר להירשם בו מחדש ולקבל קוד חדש (למשל מי ששכח את הקוד).</p>
+    <div class="say" id="aSay"></div>
     <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button></div>`;
   $("aFind").oninput = () => { const q = $("aFind").value.trim().toLowerCase(); box.querySelectorAll("tbody tr").forEach(t => (t.hidden = !!q && !t.dataset.n.includes(q))); };
+  box.querySelectorAll(".del").forEach(b => (b.onclick = async () => {
+    if (!confirm(`למחוק את הכינוי "${b.dataset.k}" ואת כל התוצאות שלו?\nאי אפשר לבטל את זה. אחרי המחיקה אפשר להירשם שוב באותו שם.`)) return;
+    $("aSay").textContent = "מוחק...";
+    try { await A.remove(b.dataset.u); openAdmin(); }
+    catch (e) { $("aSay").textContent = "המחיקה לא הצליחה. ייתכן שצריך להדביק את החוקים החדשים ב-Firebase."; }
+  }));
   closeOut();
 }
 

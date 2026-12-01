@@ -1,6 +1,7 @@
 rules_version = '2';
 // Rules for the "ציר היום" tables (Firebase project mygames-7533b). Paste into Firestore Database → Rules → Publish.
-// Everyone may read the tables. Writing: only a signed-in nickname, only its own records, never changed afterwards.
+// Everyone may read the tables. Writing: only a signed-in nickname, only its own records, never changed afterwards;
+// only the manager may delete (another nickname, from the settings screen).
 service cloud.firestore {
   match /databases/{database}/documents {
     // midnight (UTC) at the start of a "YYYY-MM-DD" day
@@ -8,15 +9,32 @@ service cloud.firestore {
       return timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2]));
     }
 
+    // the manager: the nickname הדוב הגדול (ADMIN_NICK in daily-online.js). It may read the codes and delete other nicknames.
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.key == 'הדוב הגדול';
+    }
+
     // nicks/{nickname in lower case}: makes each nickname unique
     match /nicks/{k} {
       allow read: if true;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.keys().hasOnly(['uid', 'at', 'gen'])
+        && (!('gen' in request.resource.data) || request.resource.data.gen is int)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.at == request.time
         && k.size() >= 2 && k.size() <= 14;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin() && resource.data.uid != request.auth.uid;
+    }
+
+    // gens/{nickname in lower case}: how many times the manager deleted this nickname, so the next owner gets a new account
+    match /gens/{k} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['next'])
+        && request.resource.data.next is int;
+      allow delete: if false;
     }
 
     // players/{uid}: the nickname shown in the tables; it must be the one this account holds in nicks
@@ -29,20 +47,20 @@ service cloud.firestore {
         && request.resource.data.key == request.resource.data.nick.lower()
         && getAfter(/databases/$(database)/documents/nicks/$(request.resource.data.key)).data.uid == request.auth.uid
         && request.resource.data.at == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin() && uid != request.auth.uid;
     }
 
     // pins/{uid}: the nickname's 4-digit code, for the manager's settings screen.
     // Only the manager's nickname (הדוב הגדול, see ADMIN_NICK in daily-online.js) may read; each nickname writes only its own code.
     match /pins/{uid} {
-      allow read: if request.auth != null
-        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.key == 'הדוב הגדול';
+      allow read: if isAdmin();
       allow create, update: if request.auth != null && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['nick', 'pin', 'at'])
         && request.resource.data.pin is string && request.resource.data.pin.matches('^[0-9]{4}$')
         && request.resource.data.nick == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.nick
         && request.resource.data.at == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin() && uid != request.auth.uid;
     }
 
     // scores/{day}_{uid}: one result per nickname per day, sent on that day (Israel time) only
@@ -61,7 +79,8 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && request.time >= dayStart(request.resource.data.day) - duration.value(3, 'h')
         && request.time < dayStart(request.resource.data.day) + duration.value(1, 'd');
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin() && resource.data.uid != request.auth.uid;
     }
   }
 }
