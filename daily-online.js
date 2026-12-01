@@ -36,9 +36,9 @@ export function checkNick(nick) {
 }
 
 let me = null;   // { uid, nick }
-// pins/{uid}: the nickname's 4-digit code, so the manager's settings screen can show it (only the admin account may read it)
+// pins/{uid}: the nickname's 4-digit code, so the manager's settings screen can show it (only the manager's nickname may read it)
 async function savePin(pin) {
-  if (!me || !/^d{4}$/.test(pin || "")) return;
+  if (!me || !/^\d{4}$/.test(pin || "")) return;
   try { await setDoc(doc(db, "pins", me.uid), { nick: me.nick, pin, at: serverTimestamp() }); } catch (e) {}
 }
 async function profile(uid) {
@@ -124,24 +124,17 @@ const Online = {
 window.Online = Online;
 
 // ---------- the manager's settings screen ----------
-// A separate Firebase app instance, so signing in as the manager doesn't sign out the nickname playing on this device.
-// The manager is the account ADMIN_EMAIL; firestore.rules lets only it read pins.
-const ADMIN_EMAIL = "admin@players.mygames.app";
-const adminApp = initializeApp(CONFIG, "admin");
-const adminAuth = getAuth(adminApp), adminDb = getFirestore(adminApp);
+// The manager is the nickname ADMIN_NICK (nicknames are unique, and taking one needs its code);
+// firestore.rules lets only that nickname read pins, so changing it here needs the same change there.
+const ADMIN_NICK = "הדוב הגדול";
 Online.admin = {
-  async signedIn() { await adminAuth.authStateReady(); return !!adminAuth.currentUser; },
-  async login(pw) {
-    try { await signInWithEmailAndPassword(adminAuth, ADMIN_EMAIL, pw); }
-    catch (e) { if (e.code === "auth/too-many-requests") throw new Error("slow"); throw new Error("bad"); }
-  },
-  async logout() { await signOut(adminAuth); },
+  isMe: () => !!me && keyOf(me.nick) === ADMIN_NICK,
   // every nickname: [{ uid, nick, pin, joined, days, pts, monthPts, last }], newest first
   async players(month) {
     const [pl, pins, sc] = await Promise.all([
-      getDocs(collection(adminDb, "players")),
-      getDocs(collection(adminDb, "pins")),
-      getDocs(collection(adminDb, "scores")),
+      getDocs(collection(db, "players")),
+      getDocs(collection(db, "pins")),
+      getDocs(collection(db, "scores")),
     ]);
     const pinOf = new Map(pins.docs.map(d => [d.id, d.data().pin]));
     const by = new Map(pl.docs.map(d => {

@@ -33,9 +33,10 @@ service cloud.firestore {
     }
 
     // pins/{uid}: the nickname's 4-digit code, for the manager's settings screen.
-    // Only the manager account (admin@players.mygames.app) may read; each nickname writes only its own code.
+    // Only the manager's nickname (הדוב הגדול, see ADMIN_NICK in daily-online.js) may read; each nickname writes only its own code.
     match /pins/{uid} {
-      allow read: if request.auth != null && request.auth.token.email == 'admin@players.mygames.app';
+      allow read: if request.auth != null
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.key == 'הדוב הגדול';
       allow create, update: if request.auth != null && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['nick', 'pin', 'at'])
         && request.resource.data.pin is string && request.resource.data.pin.matches('^[0-9]{4}$')

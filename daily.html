@@ -520,8 +520,10 @@ function updateWho() {
   b.onclick = openSheet;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-function openSheet() {
+// gate = the sign-in screen shown instead of the game to anyone without a nickname: it can't be closed, only left to the menu
+function openSheet(gate) {
   const sh = $("sheet"), me = O.me();
+  gate = gate === true;
   sh.hidden = false;
   if (me) {
     const pin = O.pin();
@@ -531,12 +533,12 @@ function openSheet() {
       <div class="row2"><button class="btn" id="shClose" type="button">סגירה</button><button class="btn ghost" id="shOut" type="button">יציאה מהכינוי</button></div></div>`;
     $("shOut").onclick = async () => { await O.logout(); location.reload(); };
   } else {
-    sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>👤 כינוי לטבלה המשותפת</h3>
-      <p class="muted">עם כינוי, התוצאה היומית שלכם נכנסת לטבלה שכולם רואים. בלי שם אמיתי ובלי מייל.</p>
+    sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${gate ? "📅 ציר היום: כניסה" : "👤 כינוי לטבלה המשותפת"}</h3>
+      <p class="muted">${gate ? "כדי לשחק צריך כינוי. התוצאה היומית שלכם נכנסת לטבלה שכולם רואים." : "עם כינוי, התוצאה היומית שלכם נכנסת לטבלה שכולם רואים."} בלי שם אמיתי ובלי מייל.</p>
       <fieldset><legend>כינוי חדש</legend><input id="nNick" maxlength="14" placeholder="למשל: הנמר_מחולון" autocomplete="off"><button class="btn" id="nGo" type="button">בחירת הכינוי</button></fieldset>
       <fieldset><legend>כבר יש לי כינוי</legend><input id="lNick" maxlength="14" placeholder="הכינוי" autocomplete="off"><input id="lPin" inputmode="numeric" maxlength="4" placeholder="הקוד הסודי (4 ספרות)" autocomplete="off"><button class="btn ghost" id="lGo" type="button">כניסה</button></fieldset>
       <div class="say" id="shSay"></div>
-      <div class="row2"><button class="btn ghost" id="shClose" type="button">סגירה</button></div></div>`;
+      <div class="row2">${gate ? `<a class="btn ghost" href="index.html" target="_top">← לתפריט</a>` : `<button class="btn ghost" id="shClose" type="button">סגירה</button>`}</div></div>`;
     const say = t => ($("shSay").textContent = t);
     $("nGo").onclick = async () => {
       const nick = $("nNick").value, bad = O.checkNick(nick);
@@ -558,43 +560,24 @@ function openSheet() {
       catch (e) { say(e.message === "slow" ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות" : "הכינוי או הקוד לא נכונים"); }
     };
   }
+  if (gate) { sh.onclick = null; return; }
   $("shClose").onclick = () => (sh.hidden = true);
   sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
 }
 // ---------- settings (manager only): every nickname and its code ----------
-// The manager signs in with the password of the account admin@players.mygames.app (made once in the Firebase console,
-// Authentication → Users → Add user; the page can't create it, so no player can make themselves manager); only it may read the codes.
+// Only the manager's nickname (ADMIN_NICK in daily-online.js) sees the ⚙️ button, and firestore.rules lets only it read the codes.
 async function openAdmin() {
   const sh = $("sheet"), A = O.admin;
   sh.hidden = false;
   sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
   sh.innerHTML = `<div class="box wide" role="dialog" aria-modal="true"><h3>⚙️ הגדרות</h3><p class="muted">טוען...</p></div>`;
   const box = sh.querySelector(".box");
-  if (!(await A.signedIn())) {
-    box.innerHTML = `<h3>⚙️ הגדרות: כניסת מנהל</h3>
-      <p class="muted">המסך הזה מראה את כל הכינויים והקודים שלהם. הוא נפתח רק עם סיסמת המנהל.</p>
-      <fieldset><legend>כניסה</legend><input id="aPw" type="password" placeholder="סיסמת מנהל" autocomplete="current-password"><button class="btn" id="aGo" type="button">כניסה</button></fieldset>
-      <div class="say" id="aSay"></div>
-      <div class="row2"><button class="btn ghost" id="aClose" type="button">סגירה</button></div>`;
-    const say = t => ($("aSay").textContent = t);
-    $("aClose").onclick = () => (sh.hidden = true);
-    $("aGo").onclick = async () => {
-      say("רגע...");
-      try { await A.login($("aPw").value); openAdmin(); }
-      catch (e) { say(e.message === "slow" ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות" : "הסיסמה לא נכונה"); }
-    };
-    $("aPw").onkeydown = k => { if (k.key === "Enter") $("aGo").click(); };
-    return;
-  }
-  const closeOut = () => {
-    $("aClose").onclick = () => (sh.hidden = true);
-    $("aOut").onclick = async () => { await A.logout(); sh.hidden = true; };
-  };
+  const closeOut = () => { $("aClose").onclick = () => (sh.hidden = true); };
   let rows;
   try { rows = await A.players(DAY.slice(0, 7)); }
   catch (e) {
     box.innerHTML = `<h3>⚙️ הגדרות</h3><p class="say">לא הצלחתי לקרוא את הכינויים. צריך לעדכן את החוקים ב-Firebase (הקובץ firestore.rules).</p>
-      <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button><button class="btn ghost" id="aOut" type="button">יציאת מנהל</button></div>`;
+      <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button></div>`;
     closeOut();
     return;
   }
@@ -607,7 +590,7 @@ async function openAdmin() {
     <div class="adm-wrap"><table class="adm"><thead><tr><th>כינוי</th><th>קוד</th><th>הצטרף</th><th>ימים</th><th>נק׳ החודש</th><th>שיחק לאחרונה</th></tr></thead>
     <tbody>${rows.map(tr).join("")}</tbody></table></div>
     ${noPin ? `<p class="muted">${noPin} כינויים בלי קוד (–): הקוד יופיע כשהם ייכנסו שוב למשחק מהמכשיר שלהם.</p>` : ""}
-    <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button><button class="btn ghost" id="aOut" type="button">יציאת מנהל</button></div>`;
+    <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button></div>`;
   $("aFind").oninput = () => { const q = $("aFind").value.trim().toLowerCase(); box.querySelectorAll("tbody tr").forEach(t => (t.hidden = !!q && !t.dataset.n.includes(q))); };
   closeOut();
 }
@@ -666,8 +649,11 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   loadExp();
   O = await onlineP;
+  // playing needs a nickname: without the online part there is nothing to sign in to, without a nickname only the sign-in screen
+  if (!O) { $("err").hidden = false; $("err").textContent = "אין חיבור לשרת, ובלי חיבור אי אפשר להיכנס עם כינוי. בדקו את האינטרנט ונסו לרענן את הדף."; return; }
+  if (!O.me()) { openSheet(true); return; }
   updateWho();
-  if (O && O.admin && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
+  if (O.admin.isMe() && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
   useStore(O && O.me() ? O.me().uid : null);
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
