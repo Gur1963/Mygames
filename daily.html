@@ -108,13 +108,44 @@ body.done .ev .cat::after { content: " · 📖"; }
 .story-pop a { color: var(--accent); font: 700 15px var(--display); }
 .story-pop .btn { justify-self: center; margin-top: 4px; }
 .err { color: var(--bad); text-align: center; }
+/* nickname chip, account sheet and the shared tables */
+.who { border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: 700 15px var(--display); cursor: pointer; white-space: nowrap; }
+.who.on { background: var(--accent); color: var(--accent-ink); }
+.top .side { display: flex; align-items: center; gap: 8px; }
+.lb { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.lb h2 { font: 800 20px var(--display); margin: 0; text-align: center; }
+.tabs { display: flex; gap: 6px; justify-content: center; }
+.tabs button { border: 2px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 14px; font: 700 15px var(--display); cursor: pointer; }
+.tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.lb ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lb li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); }
+.lb li .rk { font: 800 16px var(--display); color: var(--muted); text-align: center; }
+.lb li .nk { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb li .sc { font: 800 16px var(--display); white-space: nowrap; }
+.lb li .sc small { font: 500 13px var(--display); color: var(--muted); margin-inline-start: 4px; }
+.lb li.mine { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.lb .mepos { text-align: center; font: 700 16px var(--display); }
+.lb .note, .lb .empty { text-align: center; color: var(--muted); margin: 0; }
+.lb .fame { text-align: center; font: 700 15px var(--display); color: var(--accent); }
+.sheet { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .45); display: grid; place-items: center; padding: 16px; }
+.sheet .box { background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 16px 18px; display: grid; gap: 12px; }
+.sheet h3 { font: 800 20px var(--display); margin: 0; }
+.sheet p { margin: 0; }
+.sheet .muted { color: var(--muted); font-size: 15px; }
+.sheet fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; margin: 0; }
+.sheet legend { font: 800 16px var(--display); padding: 0 4px; }
+.sheet input { font: 600 18px var(--body); padding: 9px 10px; border-radius: 9px; border: 2px solid var(--line); background: var(--card); color: var(--ink); width: 100%; }
+.sheet input:focus { outline: none; border-color: var(--accent); }
+.sheet .say { min-height: 1.3em; font: 700 15px var(--display); color: var(--bad); }
+.sheet .pin { font: 800 44px var(--display); letter-spacing: 10px; text-align: center; color: var(--accent); }
+.sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <a class="back" href="index.html" target="_top">← לתפריט</a>
+    <div class="side"><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -125,12 +156,16 @@ body.done .ev .cat::after { content: " · 📖"; }
     <div class="end-lbl">▼ מאוחר יותר</div>
   </div>
   <section class="sum" id="sum" hidden></section>
+  <section class="lb" id="lb" hidden></section>
   <section class="recap" id="recap" hidden></section>
 </div>
 <div class="dock" id="dock" hidden></div>
 <div class="story-pop" id="storyPop" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
 
 <script>
+// the online part (daily-online.js) reports here once it knows who is signed in; without it (no network) the game runs alone
+const onlineP = Promise.race([new Promise(r => (window.__onlineReady = r)), new Promise(r => setTimeout(() => r(null), 6000))]);
 const $ = id => document.getElementById(id);
 const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
 // each round: points, how far (in years) the board may reach from the card, and how well known the card to place must be
@@ -354,6 +389,7 @@ function finish() {
     $("left").textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, "0")).join(":");
   };
   tickLeft(); clearInterval(tmr); tmr = setInterval(tickLeft, 1000);
+  showTables();
   // the three boards again, with all the dates, so every card's story can be read
   const rc = $("recap"); rc.hidden = false; rc.innerHTML = `<p class="note">📖 הקישו על קלף כדי לקרוא עליו</p>`;
   DAYS.forEach((D, i) => {
@@ -383,17 +419,125 @@ function showStory(e) {
 $("storyPop").onclick = ev => { if (ev.target === ev.currentTarget) ev.currentTarget.hidden = true; };
 document.addEventListener("keydown", k => { if (k.key === "Escape") $("storyPop").hidden = true; });
 
+// ---------- nickname and shared tables (daily-online.js) ----------
+let O = null;       // the online module, or null
+// results this nickname sent from any device join this browser's results (streak, month points, no second try today)
+async function syncDays() {
+  try {
+    for (const r of await O.myDays()) {
+      const have = S.days[r.day];
+      if (!have || have.res.length < ROUNDS.length) S.days[r.day] = { res: r.res, picks: [] };
+    }
+    save(S);
+    today = S.days[DAY];
+  } catch (e) {}
+}
+function updateWho() {
+  const b = $("who");
+  if (!O || PREVIEW) { b.hidden = true; return; }
+  b.hidden = false;
+  const me = O.me();
+  b.classList.toggle("on", !!me);
+  b.textContent = me ? "👤 " + me.nick : "👤 כינוי לטבלה";
+  b.onclick = openSheet;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function openSheet() {
+  const sh = $("sheet"), me = O.me();
+  sh.hidden = false;
+  if (me) {
+    const pin = O.pin();
+    sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>👤 ${esc(me.nick)}</h3>
+      ${pin ? `<p class="muted">הקוד הסודי שלכם, לכניסה מנייד אחר:</p><div class="pin">${esc(pin)}</div>` : ""}
+      <p class="muted">התוצאות שלכם נשמרות בטבלה המשותפת. בנייד אחר נכנסים עם הכינוי והקוד.</p>
+      <div class="row2"><button class="btn" id="shClose" type="button">סגירה</button><button class="btn ghost" id="shOut" type="button">יציאה מהכינוי</button></div></div>`;
+    $("shOut").onclick = async () => { await O.logout(); location.reload(); };
+  } else {
+    sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>👤 כינוי לטבלה המשותפת</h3>
+      <p class="muted">עם כינוי, התוצאה היומית שלכם נכנסת לטבלה שכולם רואים. בלי שם אמיתי ובלי מייל.</p>
+      <fieldset><legend>כינוי חדש</legend><input id="nNick" maxlength="14" placeholder="למשל: הנמר_מחולון" autocomplete="off"><button class="btn" id="nGo" type="button">בחירת הכינוי</button></fieldset>
+      <fieldset><legend>כבר יש לי כינוי</legend><input id="lNick" maxlength="14" placeholder="הכינוי" autocomplete="off"><input id="lPin" inputmode="numeric" maxlength="4" placeholder="הקוד הסודי (4 ספרות)" autocomplete="off"><button class="btn ghost" id="lGo" type="button">כניסה</button></fieldset>
+      <div class="say" id="shSay"></div>
+      <div class="row2"><button class="btn ghost" id="shClose" type="button">סגירה</button></div></div>`;
+    const say = t => ($("shSay").textContent = t);
+    $("nGo").onclick = async () => {
+      const nick = $("nNick").value, bad = O.checkNick(nick);
+      if (bad) return say(bad);
+      say("רגע...");
+      try {
+        const pin = await O.register(nick);
+        sh.querySelector(".box").innerHTML = `<h3>✓ הכינוי שלכם: ${esc(O.me().nick)}</h3>
+          <p>זה הקוד הסודי שלכם. <b>רשמו אותו!</b> בעזרתו נכנסים לכינוי מנייד אחר:</p><div class="pin">${esc(pin)}</div>
+          <p class="muted">אפשר לראות אותו שוב בכל זמן בלחיצה על הכינוי למעלה.</p>
+          <div class="row2"><button class="btn" id="shDone" type="button">רשמתי, ממשיכים</button></div>`;
+        $("shDone").onclick = () => location.reload();
+      } catch (e) { say(e.message === "taken" ? "הכינוי הזה תפוס. נסו אחר" : e.message && !e.code ? e.message : "משהו השתבש. נסו שוב"); }
+    };
+    $("lGo").onclick = async () => {
+      say("רגע...");
+      try { await O.login($("lNick").value, $("lPin").value); location.reload(); }
+      catch (e) { say(e.message === "slow" ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות" : "הכינוי או הקוד לא נכונים"); }
+    };
+  }
+  $("shClose").onclick = () => (sh.hidden = true);
+  sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
+}
+// after the day's three rounds: send the result (once) and show the tables
+let tab = "day";
+async function showTables() {
+  const lb = $("lb");
+  if (!O || PREVIEW) { lb.hidden = true; return; }
+  lb.hidden = false;
+  const me = O.me();
+  if (me && today.res.length === ROUNDS.length) { try { await O.submit(DAY, today.res, dayPts(today)); } catch (e) {} }
+  lb.innerHTML = `<h2>🏆 הטבלה</h2><div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
+  lb.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; showTables(); }; });
+  const body = $("lbBody");
+  try {
+    let rows, line;
+    if (tab === "day") {
+      rows = await O.dayTable(DAY);
+      line = r => `<span class="sc">${r.pts}<small>${r.res.map(x => x ? "🟩" : "🟥").join("")}</small></span>`;
+    } else {
+      rows = await O.monthTable(DAY.slice(0, 7));
+      line = r => `<span class="sc">${r.pts}<small>${r.days} ימים</small></span>`;
+    }
+    // equal points share a place
+    let place = 0, prev = null;
+    rows.forEach((r, i) => { if (r.pts !== prev) { place = i + 1; prev = r.pts; } r.place = place; });
+    const mine = me && rows.find(r => r.uid === me.uid);
+    const show = rows.slice(0, 30);
+    if (mine && !show.includes(mine)) show.push(mine);
+    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}</span>${line(r)}</li>`).join("") + "</ol>"
+      : `<p class="empty">עוד אין כאן אף אחד. תהיו הראשונים!</p>`;
+    if (mine) html += `<div class="mepos">אתם במקום ${mine.place} מתוך ${rows.length}</div>`;
+    if (tab === "month") {
+      const [y, m] = DAY.split("-").map(Number), pm = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+      const last = await O.monthTable(pm).catch(() => []);
+      if (last.length) html += `<div class="fame">🏅 האלוף של ${MONTHS[+pm.slice(5) - 1]}: ${esc(last[0].nick)} (${last[0].pts} נק׳)</div>`;
+      html += `<p class="note">הטבלה מתאפסת בתחילת כל חודש</p>`;
+    }
+    if (!me) html += `<p class="note">רוצים להופיע בטבלה? <button class="who" type="button" id="lbJoin">👤 בחרו כינוי</button></p>`;
+    body.innerHTML = html;
+    if (!me) $("lbJoin").onclick = openSheet;
+  } catch (e) { body.innerHTML = `<p class="empty">לא הצלחתי לטעון את הטבלה כרגע.</p>`; }
+}
+
 // ---------- start ----------
 $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
-fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
+fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(async d => {
   const bank = (d.events || d).filter(e => !e.approx && typeof e.y === "number");
   DAYS = buildDay(bank);
   if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   loadExp();
+  O = await onlineP;
+  updateWho();
+  if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
   else drawRound(next);
 }).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
 </script>
+<script type="module" src="daily-online.js"></script>
 </body>
 </html>
