@@ -431,14 +431,14 @@ function drawDock() {
     h.querySelector(".cat").textContent = "הקלף שלכם · " + (H.cat || "");
     h.querySelector(".t").textContent = H.t;
     dock.appendChild(h);
-    // one swap per round; the clock keeps running
+    // one swap a day, in any round; the clock keeps running
     if (D.alt) {
       const sw = document.createElement("button"); sw.type = "button"; sw.className = "swap";
-      const used = !!(today.sw && today.sw[round]);
+      const here = !!(today.sw && today.sw[round]), used = !!(today.sw && today.sw.some(Boolean));
       sw.disabled = used;
-      sw.textContent = used ? "🔄 הקלף הוחלף (החלפה אחת בסבב)" : "🔄 לא מכירים? החלפת קלף (פעם אחת בסבב, השעון ממשיך)";
+      sw.textContent = here ? "🔄 הקלף הוחלף (החלפה אחת ביום)" : used ? "🔄 ההחלפה של היום כבר נוצלה" : "🔄 לא מכירים? החלפת קלף (פעם אחת ביום, השעון ממשיך)";
       sw.onclick = () => {
-        if (today.res[round] !== undefined || (today.sw && today.sw[round])) return;
+        if (today.res[round] !== undefined || (today.sw && today.sw.some(Boolean))) return;
         if (!today.sw) today.sw = [];
         today.sw[round] = true; save(S); drawDock();
       };
@@ -619,7 +619,7 @@ function openHelp() {
       <li>כל יום יש <b>3 סבבים</b>, וכולם מקבלים בדיוק את אותם לוחות.</li>
       <li>בכל סבב יש <b>5 אירועים עם תאריכים</b>, מסודרים מהמוקדם (למעלה) למאוחר (למטה), ולמטה <b>הקלף שלכם</b>: אירוע בלי תאריך.</li>
       <li>הקישו על <b>+</b> במקום שבו הקלף שלכם נכנס בציר: לפני כולם, בין שני אירועים או אחרי כולם.</li>
-      <li>לא מכירים את הקלף? אפשר <b>להחליף אותו פעם אחת בכל סבב</b> 🔄. השעון ממשיך לרוץ.</li>
+      <li>לא מכירים את הקלף? אפשר <b>להחליף קלף פעם אחת ביום</b> 🔄, באיזה סבב שתבחרו. השעון ממשיך לרוץ.</li>
       <li>יש <b>${LIMIT} שניות</b> לכל סבב. השעון מתחיל רק כשלוחצים ▶ מתחילים, ולא עוצר גם אם יוצאים מהדף.</li>
       <li>תשובה נכונה שווה <b>1, 2 או 3 נקודות</b>, לפי הסבב (כל סבב קשה יותר). אפשר לצבור עד ${MAX} נקודות ביום.</li>
       <li>אחרי שעניתם, הקישו על כל קלף כדי לקרוא את הסיפור שלו 📖</li>
