@@ -111,7 +111,8 @@ body.done .ev .cat::after { content: " · 📖"; }
 /* nickname chip, account sheet and the shared tables */
 .who { border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: 700 15px var(--display); cursor: pointer; white-space: nowrap; }
 .who.on { background: var(--accent); color: var(--accent-ink); }
-.top .side { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.top .side { display: flex; align-items: center; gap: 6px 4px; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.howbtn { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 800 14px var(--display); cursor: pointer; white-space: nowrap; }
 .snd { border: 0; background: transparent; font-size: 22px; cursor: pointer; padding: 2px 4px; }
 .lb { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
 .lb h2 { font: 800 20px var(--display); margin: 0; text-align: center; }
@@ -167,7 +168,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="snd" id="help" type="button" aria-label="איך משחקים" title="איך משחקים">❓</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="howbtn" id="help" type="button" title="איך משחקים">❓ איך משחקים</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
