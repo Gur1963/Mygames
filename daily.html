@@ -242,11 +242,25 @@ function cmp(a, b) {
 
 // ---------- building the day's three boards ----------
 // the card's right place is spread evenly (0..5 cards before it); no two cards on a board may share a date that can't be told apart
+// From ORDER_FROM on, the cards to place come in a fixed shuffled order, so a card comes back only after its whole pool was used.
+// Separate pools: fame 1 (round 1, one card a day) and fame exactly 2 (rounds 2-3, two a day), so no card serves both.
+// If the day's card can't make a board, the stand-in comes from half a pool away (not tomorrow's card). Earlier days keep the old random pick.
+const ORDER_FROM = "2026-12-03";
+function handOrder(bank, ri) {
+  const R = ROUNDS[ri], same = ROUNDS.filter(x => x.fame === R.fame).length, slot = ROUNDS.slice(0, ri).filter(x => x.fame === R.fame).length;
+  const low = ROUNDS.filter(x => x.fame < R.fame).length ? Math.max(...ROUNDS.filter(x => x.fame < R.fame).map(x => x.fame)) : 0;
+  const pool = bank.filter(e => e.f <= R.fame && e.f > low).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : a.y - b.y));
+  const n = Math.round((Date.parse(DAY) - Date.parse(ORDER_FROM)) / 864e5), idx = n * same + slot, L = pool.length;
+  const cycle = c => shuffle(pool, rng(hash("order|" + R.fame + "|" + c)));
+  const c = Math.floor(idx / L);
+  const seq = cycle(c).concat(cycle(c + 1)), i = idx % L, far = i + Math.floor(L / 2);
+  return [seq[i]].concat(seq.slice(far), seq.slice(i + 1, far));   // this day's card first; stand-ins from half a pool away
+}
 function buildDay(bank) {
   const used = new Set(), out = [];
   ROUNDS.forEach((R, ri) => {
     const r = rng(hash(DAY + "|" + ri));
-    const cands = shuffle(bank.filter(e => e.f <= R.fame), r);
+    const cands = DAY >= ORDER_FROM ? handOrder(bank, ri) : shuffle(bank.filter(e => e.f <= R.fame), r);
     for (const h of cands) {
       if (used.has(h.t)) continue;
       const near = bank.filter(e => e !== h && e.f <= (R.board || 9) && !used.has(e.t) && Math.abs(e.y - h.y) <= R.span && cmp(e, h) !== 0);
