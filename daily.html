@@ -147,6 +147,8 @@ body.done .ev .cat::after { content: " · 📖"; }
 .adm-wrap { overflow-x: auto; }
 .adm .del { border: 0; background: transparent; font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
 .adm .del:hover { background: rgb(200 0 0 / .12); }
+.sheet ol.how { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; line-height: 1.5; }
+.sheet ol.how b { color: var(--accent); }
 .sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
@@ -154,7 +156,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="help" type="button" aria-label="איך משחקים" title="איך משחקים">❓</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -553,12 +555,12 @@ function openSheet(gate) {
           <p>זה הקוד הסודי שלכם. <b>רשמו אותו!</b> בעזרתו נכנסים לכינוי מנייד אחר:</p><div class="pin">${esc(pin)}</div>
           <p class="muted">אפשר לראות אותו שוב בכל זמן בלחיצה על הכינוי למעלה.</p>
           <div class="row2"><button class="btn" id="shDone" type="button">רשמתי, ממשיכים</button></div>`;
-        $("shDone").onclick = () => location.reload();
+        $("shDone").onclick = () => { helpNext(); location.reload(); };
       } catch (e) { say(e.message === "taken" ? "הכינוי הזה תפוס. נסו אחר" : e.message && !e.code ? e.message : "משהו השתבש. נסו שוב"); }
     };
     $("lGo").onclick = async () => {
       say("רגע...");
-      try { await O.login($("lNick").value, $("lPin").value); location.reload(); }
+      try { await O.login($("lNick").value, $("lPin").value); helpNext(); location.reload(); }
       catch (e) { say(e.message === "slow" ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות" : "הכינוי או הקוד לא נכונים"); }
     };
   }
@@ -566,6 +568,29 @@ function openSheet(gate) {
   $("shClose").onclick = () => (sh.hidden = true);
   sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
 }
+// ---------- how to play: opens right after signing in (the page reloads, so a flag carries it over) and from ❓ ----------
+const HELP_KEY = "tl-daily-help";
+function helpNext() { try { sessionStorage.setItem(HELP_KEY, "1"); } catch (e) {} }
+function openHelp() {
+  const sh = $("sheet");
+  sh.hidden = false;
+  sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>❓ איך משחקים ציר היום</h3>
+    <ol class="how">
+      <li>כל יום יש <b>3 סבבים</b>, וכולם מקבלים בדיוק את אותם לוחות.</li>
+      <li>בכל סבב יש <b>5 אירועים עם תאריכים</b>, מסודרים מהמוקדם (למעלה) למאוחר (למטה), ולמטה <b>הקלף שלכם</b>: אירוע בלי תאריך.</li>
+      <li>הקישו על <b>+</b> במקום שבו הקלף שלכם נכנס בציר: לפני כולם, בין שני אירועים או אחרי כולם.</li>
+      <li>יש <b>${LIMIT} שניות</b> לכל סבב. השעון מתחיל רק כשלוחצים ▶ מתחילים, ולא עוצר גם אם יוצאים מהדף.</li>
+      <li>תשובה נכונה שווה <b>1, 2 או 3 נקודות</b>, לפי הסבב (כל סבב קשה יותר). אפשר לצבור עד ${MAX} נקודות ביום.</li>
+      <li>אחרי שעניתם, הקישו על כל קלף כדי לקרוא את הסיפור שלו 📖</li>
+      <li>בסוף היום רואים את <b>טבלת היום</b> ואת <b>טבלת החודש</b>. מי שלא משחק יום מסוים מפסיד את הנקודות של אותו יום. הטבלה מתאפסת בתחילת כל חודש.</li>
+      <li>לוחות חדשים בכל יום ב-00:00 (שעון ישראל). בנייד אחר נכנסים עם הכינוי והקוד הסודי.</li>
+    </ol>
+    <div class="row2"><button class="btn" id="hClose" type="button">הבנתי, משחקים!</button></div></div>`;
+  $("hClose").onclick = () => (sh.hidden = true);
+  sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
+}
+$("help").onclick = openHelp;
+
 // ---------- settings (manager only): every nickname and its code ----------
 // Only the manager's nickname (ADMIN_NICK in daily-online.js) sees the ⚙️ button, and firestore.rules lets only it read the codes.
 async function openAdmin() {
@@ -664,12 +689,15 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   if (!O) { $("err").hidden = false; $("err").textContent = "אין חיבור לשרת, ובלי חיבור אי אפשר להיכנס עם כינוי. בדקו את האינטרנט ונסו לרענן את הדף."; return; }
   if (!O.me()) { openSheet(true); return; }
   updateWho();
+  let showHelp = false;
+  try { showHelp = sessionStorage.getItem(HELP_KEY) === "1"; sessionStorage.removeItem(HELP_KEY); } catch (e) {}
   if (O.admin.isMe() && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
   useStore(O && O.me() ? O.me().uid : null);
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
   else drawRound(next);
+  if (showHelp) openHelp();
 }).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
 </script>
 <!-- ?v=: raise it whenever daily-online.js changes, so a browser never pairs this page with an old cached copy (GitHub Pages: 10 min) -->
