@@ -841,7 +841,7 @@ async function showTables() {
       line = r => `<span class="sc"><bdi>${r.pts}</bdi><small>${r.res.map(x => x ? "🟩" : "🟥").join("")}</small></span>`;
     } else {
       rows = await O.monthTable(DAY.slice(0, 7), only);
-      line = r => `<span class="sc"><bdi>${r.pts}</bdi> נק׳<small>· <bdi>${r.days}</bdi> ימים</small></span>`;
+      line = r => `<span class="sc"><bdi>${r.pts}</bdi> נק׳<small>· ${r.days === 1 ? "יום אחד" : `<bdi>${r.days}</bdi> ימים`}</small></span>`;
     }
     // equal points share a place
     let place = 0, prev = null;
