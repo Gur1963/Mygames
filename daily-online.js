@@ -123,17 +123,120 @@ const Online = {
       .sort((a, b) => b.pts - a.pts || a.t - b.t);
   },
   // the table of one month: points summed per nickname
-  async monthTable(month) {
+  // only = { uids: Set, from: "YYYY-MM-DD" } for a group's table: its members, and only days from the manager's reset on
+  async monthTable(month, only) {
     const s = await getDocs(query(collection(db, "scores"), where("month", "==", month)));
     const by = new Map();
     for (const d of s.docs) {
-      const r = d.data(), x = by.get(r.uid) || { uid: r.uid, nick: r.nick, pts: 0, days: 0 };
+      const r = d.data();
+      if (only && only.uids && !only.uids.has(r.uid)) continue;
+      if (only && only.from && r.day < only.from) continue;
+      const x = by.get(r.uid) || { uid: r.uid, nick: r.nick, pts: 0, days: 0 };
       x.pts += r.pts; x.days++; by.set(r.uid, x);
     }
     return [...by.values()].sort((a, b) => b.pts - a.pts || b.days - a.days);
   },
 };
 window.Online = Online;
+
+// ---------- groups ----------
+// groups/{gid} { name, owner, ownerNick, code, reset, prev, at }: one manager (owner); the site manager (ADMIN_NICK) may manage every group.
+// invites/{CODE} { gid, name }: the 6-letter invite code; the link is daily.html?g=CODE. gm/{gid}_{uid} { gid, uid, nick, code, at }: a member.
+// Points are never stored per group: a group's table is the shared scores, filtered to its members (and from its reset day).
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const newCode = () => Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
+const normCode = c => String(c || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+export function checkGroupName(name) {
+  const n = clean(name);
+  if (n.length < 2) return "השם קצר מדי (לפחות 2 תווים)";
+  if (n.length > 24) return "השם ארוך מדי (עד 24 תווים)";
+  if (BAD.some(w => n.toLowerCase().includes(w))) return "בחרו שם אחר";
+  return "";
+}
+const gOf = d => ({ gid: d.id, ...d.data() });
+Online.groups = {
+  checkName: checkGroupName,
+  // the groups this nickname is in
+  async mine() {
+    if (!me) return [];
+    const s = await getDocs(query(collection(db, "gm"), where("uid", "==", me.uid)));
+    const gs = await Promise.all(s.docs.map(d => getDoc(doc(db, "groups", d.data().gid)).catch(() => null)));
+    return gs.filter(g => g && g.exists()).map(gOf).sort((a, b) => a.name.localeCompare(b.name, "he"));
+  },
+  // a new group: this nickname is its manager and first member
+  async create(name) {
+    if (!me) throw new Error("none");
+    const bad = checkGroupName(name); if (bad) throw new Error(bad);
+    const n = clean(name);
+    for (let i = 0; i < 4; i++) {
+      const ref = doc(collection(db, "groups")), code = newCode(), b = writeBatch(db);
+      b.set(ref, { name: n, owner: me.uid, ownerNick: me.nick, code, reset: "", prev: "", at: serverTimestamp() });
+      b.set(doc(db, "invites", code), { gid: ref.id, name: n });
+      b.set(doc(db, "gm", ref.id + "_" + me.uid), { gid: ref.id, uid: me.uid, nick: me.nick, code, at: serverTimestamp() });
+      try { await b.commit(); return { gid: ref.id, name: n, owner: me.uid, ownerNick: me.nick, code, reset: "", prev: "" }; }
+      catch (e) { if (i === 3) throw e; }   // the code was taken by another group: try another
+    }
+  },
+  // what an invite code leads to: { gid, name } or null
+  async invite(code) {
+    const c = normCode(code); if (c.length !== 6) return null;
+    const s = await getDoc(doc(db, "invites", c));
+    return s.exists() ? { code: c, ...s.data() } : null;
+  },
+  async isMember(gid) { return !!me && (await getDoc(doc(db, "gm", gid + "_" + me.uid))).exists(); },
+  async join(code) {
+    if (!me) throw new Error("none");
+    const inv = await this.invite(code); if (!inv) throw new Error("code");
+    if (await this.isMember(inv.gid)) return inv;
+    await setDoc(doc(db, "gm", inv.gid + "_" + me.uid), { gid: inv.gid, uid: me.uid, nick: me.nick, code: inv.code, at: serverTimestamp() });
+    return inv;
+  },
+  async leave(gid) { if (me) await this.removeMember(gid, me.uid); },
+  // [{ uid, nick, at }] oldest first
+  async members(gid) {
+    const s = await getDocs(query(collection(db, "gm"), where("gid", "==", gid)));
+    return s.docs.map(d => d.data()).map(m => ({ ...m, t: m.at && m.at.toMillis ? m.at.toMillis() : 0 })).sort((a, b) => a.t - b.t);
+  },
+  async removeMember(gid, uid) { const b = writeBatch(db); b.delete(doc(db, "gm", gid + "_" + uid)); await b.commit(); },
+  async rename(g, name) {
+    const bad = checkGroupName(name); if (bad) throw new Error(bad);
+    const n = clean(name), b = writeBatch(db);
+    b.update(doc(db, "groups", g.gid), { name: n });
+    b.update(doc(db, "invites", g.code), { name: n });
+    await b.commit();
+    return n;
+  },
+  // a new invite code: the old link stops working, members stay
+  async newCode(g) {
+    for (let i = 0; i < 4; i++) {
+      const code = newCode(), b = writeBatch(db);
+      b.set(doc(db, "invites", code), { gid: g.gid, name: g.name });
+      b.delete(doc(db, "invites", g.code));
+      b.update(doc(db, "groups", g.gid), { code });
+      try { await b.commit(); return code; } catch (e) { if (i === 3) throw e; }
+    }
+  },
+  // the group's table counts from this day on; prev keeps the earlier value so the reset can be undone
+  async reset(g, day) { await setFields(g.gid, { reset: day, prev: g.reset || "" }); return { reset: day, prev: g.reset || "" }; },
+  async undoReset(g) { await setFields(g.gid, { reset: g.prev || "", prev: "" }); return { reset: g.prev || "", prev: "" }; },
+  // the group, its invite code and every membership (members keep their points)
+  async remove(g) {
+    const ms = await getDocs(query(collection(db, "gm"), where("gid", "==", g.gid)));
+    const b = writeBatch(db);
+    ms.docs.forEach(d => b.delete(d.ref));
+    b.delete(doc(db, "invites", g.code));
+    b.delete(doc(db, "groups", g.gid));
+    await b.commit();
+  },
+  // the site manager only: every group, with its member count
+  async all() {
+    const [gs, ms] = await Promise.all([getDocs(collection(db, "groups")), getDocs(collection(db, "gm"))]);
+    const count = new Map();
+    ms.docs.forEach(d => count.set(d.data().gid, (count.get(d.data().gid) || 0) + 1));
+    return gs.docs.map(gOf).map(g => ({ ...g, count: count.get(g.gid) || 0 })).sort((a, b) => a.name.localeCompare(b.name, "he"));
+  },
+};
+async function setFields(gid, f) { const b = writeBatch(db); b.update(doc(db, "groups", gid), f); await b.commit(); }
 
 // ---------- the manager's settings screen ----------
 // The manager is the nickname ADMIN_NICK (nicknames are unique, and taking one needs its code);
@@ -175,6 +278,8 @@ Online.admin = {
     b.delete(doc(db, "pins", uid));
     const sc = await getDocs(query(collection(db, "scores"), where("uid", "==", uid)));
     sc.docs.forEach(d => b.delete(d.ref));
+    const gm = await getDocs(query(collection(db, "gm"), where("uid", "==", uid))).catch(() => ({ docs: [] }));
+    gm.docs.forEach(d => b.delete(d.ref));
     await b.commit();
   },
 };

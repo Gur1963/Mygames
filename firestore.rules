@@ -15,6 +15,67 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.key == 'הדוב הגדול';
     }
 
+    // ---------- groups (see Online.groups in daily-online.js) ----------
+    // the group's manager: its owner, or the site manager (הדוב הגדול) for every group
+    function isManager(gid) {
+      return request.auth != null
+        && (get(/databases/$(database)/documents/groups/$(gid)).data.owner == request.auth.uid || isAdmin());
+    }
+    function okName(n) { return n is string && n.size() >= 2 && n.size() <= 24; }
+
+    // groups/{gid}: name, owner, invite code, reset day. Members and managers may read it.
+    match /groups/{gid} {
+      allow get: if request.auth != null
+        && (exists(/databases/$(database)/documents/gm/$(gid + '_' + request.auth.uid)) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'ownerNick', 'code', 'reset', 'prev', 'at'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.ownerNick == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.nick
+        && okName(request.resource.data.name)
+        && request.resource.data.code.matches('^[A-Z]{6}$')
+        && request.resource.data.reset == '' && request.resource.data.prev == ''
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.gid == gid;
+      allow update: if isManager(gid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'code', 'reset', 'prev'])
+        && okName(request.resource.data.name)
+        && request.resource.data.code.matches('^[A-Z]{6}$')
+        && request.resource.data.reset is string && request.resource.data.prev is string
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.gid == gid;
+      allow delete: if isManager(gid);
+    }
+
+    // invites/{CODE}: the code in the invite link leads to the group. Read one by its code only, never as a list.
+    match /invites/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['gid', 'name'])
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.code == code
+        && (getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.owner == request.auth.uid || isAdmin());
+      allow update: if request.resource.data.keys().hasOnly(['gid', 'name'])
+        && request.resource.data.gid == resource.data.gid
+        && okName(request.resource.data.name)
+        && isManager(resource.data.gid);
+      allow delete: if isManager(resource.data.gid);
+    }
+
+    // gm/{gid}_{uid}: a member. Joining needs the group's current invite code; a member may leave, the manager may remove.
+    match /gm/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['gid', 'uid', 'nick', 'code', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.gid + '_' + request.auth.uid
+        && request.resource.data.nick == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.nick
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.gid == request.resource.data.gid;
+      allow update: if false;
+      allow delete: if request.auth != null
+        && (resource.data.uid == request.auth.uid || isManager(resource.data.gid));
+    }
+
     // nicks/{nickname in lower case}: makes each nickname unique
     match /nicks/{k} {
       allow read: if true;

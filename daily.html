@@ -30,7 +30,7 @@ html, body { height: 100%; overflow: hidden; }
 body { height: 100dvh; display: flex; flex-direction: column; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.4; }
 .wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 560px; align-self: center;
   padding: max(8px, env(safe-area-inset-top, 0px)) 12px 16px; display: flex; flex-direction: column; gap: 10px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
 h1 { font: 800 24px var(--display); margin: 0; }
 h1 small { font: 700 16px var(--display); color: var(--muted); margin-inline-start: 6px; }
 .back { color: var(--accent); font-weight: 700; text-decoration: none; padding: 6px 2px; }
@@ -111,7 +111,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 /* nickname chip, account sheet and the shared tables */
 .who { border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: 700 15px var(--display); cursor: pointer; white-space: nowrap; }
 .who.on { background: var(--accent); color: var(--accent-ink); }
-.top .side { display: flex; align-items: center; gap: 8px; }
+.top .side { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
 .snd { border: 0; background: transparent; font-size: 22px; cursor: pointer; padding: 2px 4px; }
 .lb { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
 .lb h2 { font: 800 20px var(--display); margin: 0; text-align: center; }
@@ -149,6 +149,17 @@ body.done .ev .cat::after { content: " · 📖"; }
 .adm .del:hover { background: rgb(200 0 0 / .12); }
 .sheet ol.how { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; line-height: 1.5; }
 .sheet ol.how b { color: var(--accent); }
+.scopes { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.scopes button { border: 2px solid var(--line); background: transparent; border-radius: 9px; padding: 4px 10px; font: 700 14px var(--display); cursor: pointer; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scopes button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.gcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; background: var(--card); }
+.gcard .gn { font: 800 18px var(--display); }
+.gcard .gm { color: var(--muted); font-size: 14px; }
+.gcard .row2 { justify-content: flex-start; }
+.btn.sm { font-size: 15px; padding: 6px 12px; }
+.mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.sheet .ok { color: var(--good); font: 700 15px var(--display); }
 .sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
@@ -156,7 +167,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="help" type="button" aria-label="איך משחקים" title="איך משחקים">❓</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="snd" id="help" type="button" aria-label="איך משחקים" title="איך משחקים">❓</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -538,12 +549,14 @@ function openSheet(gate) {
     $("shOut").onclick = async () => { await O.logout(); location.reload(); };
   } else {
     sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${gate ? "📅 ציר היום: כניסה" : "👤 כינוי לטבלה המשותפת"}</h3>
+      ${gate && inviteCode() ? `<p class="ok" id="shInv"></p>` : ""}
       <p class="muted">${gate ? "כדי לשחק צריך כינוי. התוצאה היומית שלכם נכנסת לטבלה שכולם רואים." : "עם כינוי, התוצאה היומית שלכם נכנסת לטבלה שכולם רואים."} בלי שם אמיתי ובלי מייל.</p>
       <fieldset><legend>כינוי חדש</legend><input id="nNick" maxlength="14" placeholder="למשל: הנמר_מחולון" autocomplete="off"><button class="btn" id="nGo" type="button">בחירת הכינוי</button></fieldset>
       <fieldset><legend>כבר יש לי כינוי</legend><input id="lNick" maxlength="14" placeholder="הכינוי" autocomplete="off"><input id="lPin" inputmode="numeric" maxlength="4" placeholder="הקוד הסודי (4 ספרות)" autocomplete="off"><button class="btn ghost" id="lGo" type="button">כניסה</button></fieldset>
       <div class="say" id="shSay"></div>
       <div class="row2">${gate ? `<a class="btn ghost" href="index.html" target="_top">← לתפריט</a>` : `<button class="btn ghost" id="shClose" type="button">סגירה</button>`}</div></div>`;
     const say = t => ($("shSay").textContent = t);
+    if ($("shInv")) O.groups.invite(inviteCode()).then(inv => { if (inv) $("shInv").textContent = `👥 הוזמנתם לקבוצה "${inv.name}". בחרו כינוי (או היכנסו לכינוי שלכם), ומיד אחר כך תצטרפו.`; }).catch(() => {});
     $("nGo").onclick = async () => {
       const nick = $("nNick").value, bad = O.checkNick(nick);
       if (bad) return say(bad);
@@ -591,6 +604,164 @@ function openHelp() {
 }
 $("help").onclick = openHelp;
 
+// ---------- groups (Online.groups in daily-online.js) ----------
+// A group is a list of members; its tables are the shared tables filtered to them (and counted from the manager's reset day).
+let GROUPS = [];                                    // the groups this nickname is in
+const MEM = new Map();                              // gid -> members, loaded once per page
+const SCOPE_KEY = "tl-daily-scope";
+let scope = (() => { try { return localStorage.getItem(SCOPE_KEY) || "all"; } catch (e) { return "all"; } })();
+const setScope = v => { scope = v; try { localStorage.setItem(SCOPE_KEY, v); } catch (e) {} };
+const BASE_URL = location.href.split(/[?#]/)[0];
+const inviteUrl = g => BASE_URL + "?g=" + g.code;
+const isMgr = g => !!O.me() && (g.owner === O.me().uid || O.admin.isMe());
+async function loadGroups() {
+  try { GROUPS = await O.groups.mine(); } catch (e) { GROUPS = []; }
+  if (scope !== "all" && !GROUPS.some(g => g.gid === scope)) setScope("all");
+  $("grp").hidden = false;
+}
+async function membersOf(gid, fresh) {
+  if (fresh || !MEM.has(gid)) MEM.set(gid, await O.groups.members(gid));
+  return MEM.get(gid);
+}
+async function shareInvite(g) {
+  const text = `👥 הצטרפו לקבוצה "${g.name}" במשחק ציר היום: 3 סבבים ביום, וטבלה משותפת רק לנו\n${inviteUrl(g)}`;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+}
+const errText = e => e && e.message && !e.code && e.message.length > 6 ? e.message : "משהו השתבש (" + ((e && (e.code || e.message)) || e) + ")";
+function sheetBox(html, wide) {
+  const sh = $("sheet");
+  sh.hidden = false;
+  sh.innerHTML = `<div class="box${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div>`;
+  sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
+  return sh.querySelector(".box");
+}
+function openGroups() {
+  sheetBox(`<h3>👥 הקבוצות שלי</h3>
+    ${GROUPS.length ? "" : `<p class="muted">עוד אין לכם קבוצה. פתחו קבוצה למשפחה או לחברים, ושלחו להם את קישור ההזמנה: כל מי שנכנס דרכו מצטרף, ולקבוצה יש טבלה משלה.</p>`}
+    <div id="gList" style="display:grid;gap:8px"></div>
+    <fieldset><legend>➕ קבוצה חדשה</legend><input id="gName" maxlength="24" placeholder="למשל: משפחת כהן המורחבת" autocomplete="off"><button class="btn" id="gNew" type="button">פתיחת הקבוצה</button></fieldset>
+    <div class="say" id="gSay"></div>
+    <p class="muted">מצטרפים לקבוצה קיימת דרך קישור הזמנה שמקבלים מחבר בקבוצה.</p>
+    <div class="row2"><button class="btn ghost" id="gClose" type="button">סגירה</button></div>`);
+  const list = $("gList"), say = t => ($("gSay").textContent = t);
+  GROUPS.forEach(g => {
+    const c = document.createElement("div"); c.className = "gcard";
+    c.innerHTML = `<div><div class="gn"></div><div class="gm"></div></div><div class="row2"><button class="btn sm" type="button" data-a="inv">📨 הזמנה</button><button class="btn ghost sm" type="button" data-a="tbl">🏆 הטבלה</button>${isMgr(g) ? `<button class="btn ghost sm" type="button" data-a="mng">⚙️ ניהול</button>` : `<button class="btn ghost sm" type="button" data-a="out">🚪 יציאה</button>`}</div>`;
+    c.querySelector(".gn").textContent = g.name;
+    c.querySelector(".gm").textContent = g.owner === O.me().uid ? "אתם המנהלים" : "מנהל: " + g.ownerNick;
+    membersOf(g.gid).then(m => (c.querySelector(".gm").textContent += ` · ${m.length} חברים`)).catch(() => {});
+    c.querySelector('[data-a="inv"]').onclick = () => shareInvite(g);
+    c.querySelector('[data-a="tbl"]').onclick = () => { setScope(g.gid); if (!$("lb").hidden) { $("sheet").hidden = true; showTables(); $("lb").scrollIntoView({ behavior: "smooth" }); } else say("הטבלה של הקבוצה תופיע אחרי שתסיימו את 3 הסבבים של היום"); };
+    const m = c.querySelector('[data-a="mng"]'); if (m) m.onclick = () => openManage(g, openGroups);
+    const o = c.querySelector('[data-a="out"]');
+    if (o) o.onclick = async () => {
+      if (!confirm(`לצאת מהקבוצה "${g.name}"?\nהנקודות שלכם נשארות. אפשר לחזור דרך קישור ההזמנה.`)) return;
+      try { await O.groups.leave(g.gid); await loadGroups(); if (!$("lb").hidden) showTables(); openGroups(); } catch (e) { say(errText(e)); }
+    };
+    list.appendChild(c);
+  });
+  $("gNew").onclick = async () => {
+    const name = $("gName").value, bad = O.groups.checkName(name);
+    if (bad) return say(bad);
+    say("רגע...");
+    try {
+      const g = await O.groups.create(name);
+      await loadGroups(); setScope(g.gid);
+      if (!$("lb").hidden) showTables();
+      const b = sheetBox(`<h3>✓ הקבוצה נפתחה</h3><p><b></b></p>
+        <p>עכשיו שלחו את קישור ההזמנה למשפחה או לחברים (למשל לקבוצת הוואטסאפ). כל מי שנכנס דרכו מצטרף לקבוצה.</p>
+        <div class="row2"><button class="btn" id="g1Inv" type="button">📨 שליחת ההזמנה</button><button class="btn ghost" id="g1Close" type="button">אחר כך</button></div>`);
+      b.querySelector("b").textContent = g.name;
+      $("g1Inv").onclick = () => shareInvite(g);
+      $("g1Close").onclick = () => ($("sheet").hidden = true);
+    } catch (e) { say(errText(e)); }
+  };
+  $("gClose").onclick = () => ($("sheet").hidden = true);
+}
+// the manager's screen for one group (back = the screen to return to)
+async function openManage(g, back) {
+  const box = sheetBox(`<h3>⚙️ ניהול הקבוצה</h3><p class="muted">טוען...</p>`, true);
+  let ms;
+  try { ms = await membersOf(g.gid, true); }
+  catch (e) { box.innerHTML = `<h3>⚙️ ניהול הקבוצה</h3><p class="say">${esc(errText(e))}</p><div class="row2"><button class="btn" id="mBack" type="button">חזרה</button></div>`; $("mBack").onclick = back; return; }
+  const resetLine = g.reset ? `הטבלה של הקבוצה סופרת מ-${dayLabel(g.reset)}.` : "הטבלה של הקבוצה סופרת מתחילת החודש, כמו הטבלה הכללית.";
+  box.innerHTML = `<h3>⚙️ ניהול: <span id="mTitle"></span></h3>
+    <fieldset><legend>✏️ שם הקבוצה</legend><input id="mName" maxlength="24" autocomplete="off"><button class="btn ghost sm" id="mRen" type="button">שמירת השם</button></fieldset>
+    <fieldset><legend>👤 חברים (${ms.length})</legend><ul class="mlist" id="mList"></ul></fieldset>
+    <fieldset><legend>📨 קישור הזמנה</legend><p class="muted" style="direction:ltr;text-align:right;word-break:break-all">${esc(inviteUrl(g))}</p>
+      <div class="row2"><button class="btn sm" id="mInv" type="button">📨 שליחה</button><button class="btn ghost sm" id="mCode" type="button">🔑 קוד הזמנה חדש</button></div>
+      <p class="muted">קוד חדש: הקישור הישן מפסיק לעבוד, ומי שכבר בקבוצה נשאר בה.</p></fieldset>
+    <fieldset><legend>🔄 איפוס הטבלה של הקבוצה</legend><p class="muted">${resetLine} איפוס מתחיל את הספירה מהיום, רק בטבלה של הקבוצה. הנקודות לא נמחקות, והטבלה הכללית לא משתנה.</p>
+      <div class="row2"><button class="btn ghost sm" id="mReset" type="button">🔄 איפוס מהיום</button>${g.reset ? `<button class="btn ghost sm" id="mUndo" type="button">↩ ביטול האיפוס</button>` : ""}</div></fieldset>
+    <div class="say" id="mSay"></div>
+    <div class="row2"><button class="btn" id="mBack" type="button">חזרה</button><button class="btn ghost" id="mDel" type="button">🗑 מחיקת הקבוצה</button></div>`;
+  $("mTitle").textContent = g.name; $("mName").value = g.name;
+  const say = (t, ok) => { $("mSay").textContent = t; $("mSay").className = ok ? "ok" : "say"; };
+  const after = async () => { MEM.delete(g.gid); await loadGroups(); if (!$("lb").hidden) showTables(); };
+  ms.forEach(m => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span></span>`;
+    li.querySelector("span").textContent = m.nick + (m.uid === g.owner ? " 👑" : "");
+    if (m.uid !== g.owner) {
+      const x = document.createElement("button"); x.type = "button"; x.className = "btn ghost sm"; x.textContent = "🚪 הוצאה";
+      x.onclick = async () => {
+        if (!confirm(`להוציא את "${m.nick}" מהקבוצה?\nהנקודות שלו לא נמחקות, הוא פשוט לא יופיע בטבלה של הקבוצה.`)) return;
+        try { await O.groups.removeMember(g.gid, m.uid); await after(); openManage(g, back); } catch (e) { say(errText(e)); }
+      };
+      li.appendChild(x);
+    }
+    $("mList").appendChild(li);
+  });
+  $("mRen").onclick = async () => {
+    try { g.name = await O.groups.rename(g, $("mName").value); $("mTitle").textContent = g.name; await after(); say("✓ השם נשמר", true); } catch (e) { say(errText(e)); }
+  };
+  $("mInv").onclick = () => shareInvite(g);
+  $("mCode").onclick = async () => {
+    if (!confirm("ליצור קוד הזמנה חדש? הקישור הישן יפסיק לעבוד.")) return;
+    try { g.code = await O.groups.newCode(g); await after(); openManage(g, back); } catch (e) { say(errText(e)); }
+  };
+  $("mReset").onclick = async () => {
+    if (!confirm(`לאפס את הטבלה של "${g.name}"?\nהיא תספור מהיום (${dayLabel(DAY)}). הנקודות לא נמחקות, ואפשר לבטל.`)) return;
+    try { Object.assign(g, await O.groups.reset(g, DAY)); await after(); openManage(g, back); } catch (e) { say(errText(e)); }
+  };
+  if ($("mUndo")) $("mUndo").onclick = async () => {
+    try { Object.assign(g, await O.groups.undoReset(g)); await after(); openManage(g, back); } catch (e) { say(errText(e)); }
+  };
+  $("mDel").onclick = async () => {
+    if (!confirm(`למחוק את הקבוצה "${g.name}"?\nכל החברים יוצאים ממנה, אבל אף אחד לא מאבד נקודות. אי אפשר לבטל.`)) return;
+    try { await O.groups.remove(g); if (scope === g.gid) setScope("all"); await after(); back(); } catch (e) { say(errText(e)); }
+  };
+  $("mBack").onclick = back;
+}
+// an invite link (daily.html?g=CODE): ask to join; resolves when the sheet is done
+function inviteCode() { return new URLSearchParams(location.search).get("g"); }
+function dropInvite() { const u = new URL(location.href); u.searchParams.delete("g"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+async function askJoin(code) {
+  let inv;
+  try { inv = await O.groups.invite(code); } catch (e) { inv = undefined; }
+  dropInvite();
+  return new Promise(done => {
+    const end = () => { $("sheet").hidden = true; done(); };
+    if (!inv) {
+      sheetBox(`<h3>👥 קישור הזמנה</h3><p>${inv === null ? "הקישור הזה כבר לא בתוקף. בקשו ממי ששלח אותו קישור חדש." : "לא הצלחתי לבדוק את הקישור. נסו לפתוח אותו שוב."}</p><div class="row2"><button class="btn" id="jOk" type="button">אישור</button></div>`);
+      $("jOk").onclick = end; return;
+    }
+    if (GROUPS.some(g => g.gid === inv.gid)) { setScope(inv.gid); return done(); }
+    const b = sheetBox(`<h3>👥 הזמנה לקבוצה</h3><p>להצטרף לקבוצה <b></b>?</p><p class="muted">לקבוצה יש טבלה משלה. אתם ממשיכים להופיע גם בטבלה הכללית, ואפשר לצאת מהקבוצה בכל זמן.</p>
+      <div class="say" id="jSay"></div><div class="row2"><button class="btn" id="jYes" type="button">✓ הצטרפות</button><button class="btn ghost" id="jNo" type="button">לא עכשיו</button></div>`);
+    b.querySelector("b").textContent = inv.name;
+    $("sheet").onclick = null;
+    $("jNo").onclick = end;
+    $("jYes").onclick = async () => {
+      $("jSay").textContent = "רגע...";
+      try { await O.groups.join(code); await loadGroups(); setScope(inv.gid); end(); if (!$("lb").hidden) showTables(); }
+      catch (e) { $("jSay").textContent = errText(e); }
+    };
+  });
+}
+
+
 // ---------- settings (manager only): every nickname and its code ----------
 // Only the manager's nickname (ADMIN_NICK in daily-online.js) sees the ⚙️ button, and firestore.rules lets only it read the codes.
 async function openAdmin() {
@@ -621,6 +792,19 @@ async function openAdmin() {
     <p class="muted">🗑 מוחק כינוי עם כל התוצאות שלו. השם מתפנה, ואפשר להירשם בו מחדש ולקבל קוד חדש (למשל מי ששכח את הקוד).</p>
     <div class="say" id="aSay"></div>
     <div class="row2"><button class="btn" id="aClose" type="button">סגירה</button></div>`;
+  box.querySelector(".adm-wrap").insertAdjacentHTML("afterend", `<h3 style="margin-top:8px">👥 כל הקבוצות</h3><div id="aGroups" style="display:grid;gap:6px"><p class="muted">טוען...</p></div>`);
+  O.groups.all().then(gs => {
+    const w = $("aGroups"); if (!w) return;
+    w.innerHTML = gs.length ? "" : `<p class="muted">עוד לא נפתחו קבוצות.</p>`;
+    gs.forEach(g => {
+      const c = document.createElement("div"); c.className = "gcard";
+      c.innerHTML = `<div><div class="gn"></div><div class="gm"></div></div><div class="row2"><button class="btn ghost sm" type="button">⚙️ ניהול</button></div>`;
+      c.querySelector(".gn").textContent = g.name;
+      c.querySelector(".gm").textContent = `מנהל: ${g.ownerNick} · ${g.count} חברים${g.reset ? " · סופרת מ-" + dayLabel(g.reset) : ""}`;
+      c.querySelector("button").onclick = () => openManage(g, openAdmin);
+      w.appendChild(c);
+    });
+  }).catch(e => { const w = $("aGroups"); if (w) w.innerHTML = `<p class="say">לא הצלחתי לקרוא את הקבוצות (${esc(e.code || e.message || e)}). צריך לעדכן את החוקים ב-Firebase.</p>`; });
   $("aFind").oninput = () => { const q = $("aFind").value.trim().toLowerCase(); box.querySelectorAll("tbody tr").forEach(t => (t.hidden = !!q && !t.dataset.n.includes(q))); };
   box.querySelectorAll(".del").forEach(b => (b.onclick = async () => {
     if (!confirm(`למחוק את הכינוי "${b.dataset.k}" ואת כל התוצאות שלו?\nאי אפשר לבטל את זה. אחרי המחיקה אפשר להירשם שוב באותו שם.`)) return;
@@ -639,16 +823,24 @@ async function showTables() {
   lb.hidden = false;
   const me = O.me();
   if (me && today.res.length === ROUNDS.length) { try { await O.submit(DAY, today.res, dayPts(today)); } catch (e) {} }
-  lb.innerHTML = `<h2>🏆 הטבלה</h2><div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
+  const G = scope !== "all" && GROUPS.find(g => g.gid === scope);
+  const scopes = GROUPS.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כולם</button>${GROUPS.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
+  lb.innerHTML = `<h2>🏆 ${G ? esc(G.name) : "הטבלה"}</h2>${scopes}<div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
+  lb.querySelectorAll(".scopes button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === (G ? G.gid : "all")); b.onclick = () => { setScope(b.dataset.s); showTables(); }; });
   lb.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; showTables(); }; });
   const body = $("lbBody");
   try {
-    let rows, line;
+    let rows, line, only = null;
+    if (G) {
+      const ms = await membersOf(G.gid);
+      only = { uids: new Set(ms.map(m => m.uid)), from: G.reset && G.reset.slice(0, 7) === DAY.slice(0, 7) ? G.reset : "" };
+    }
     if (tab === "day") {
       rows = await O.dayTable(DAY);
+      if (only) rows = rows.filter(r => only.uids.has(r.uid));
       line = r => `<span class="sc"><bdi>${r.pts}</bdi><small>${r.res.map(x => x ? "🟩" : "🟥").join("")}</small></span>`;
     } else {
-      rows = await O.monthTable(DAY.slice(0, 7));
+      rows = await O.monthTable(DAY.slice(0, 7), only);
       line = r => `<span class="sc"><bdi>${r.pts}</bdi> נק׳<small>· <bdi>${r.days}</bdi> ימים</small></span>`;
     }
     // equal points share a place
@@ -658,17 +850,19 @@ async function showTables() {
     const show = rows.slice(0, 30);
     if (mine && !show.includes(mine)) show.push(mine);
     let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}</span>${line(r)}</li>`).join("") + "</ol>"
-      : `<p class="empty">עוד אין כאן אף אחד. תהיו הראשונים!</p>`;
+      : `<p class="empty">${G ? "עוד אף אחד מהקבוצה לא שיחק." : "עוד אין כאן אף אחד. תהיו הראשונים!"}</p>`;
     if (mine) html += `<div class="mepos">אתם במקום ${mine.place} מתוך ${rows.length}</div>`;
     if (tab === "month") {
       const [y, m] = DAY.split("-").map(Number), pm = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
-      const last = await O.monthTable(pm).catch(() => []);
+      const last = await O.monthTable(pm, only && { uids: only.uids }).catch(() => []);
       if (last.length) html += `<div class="fame">🏅 האלוף של ${MONTHS[+pm.slice(5) - 1]}: ${esc(last[0].nick)} (${last[0].pts} נק׳)</div>`;
-      html += `<p class="note">הטבלה מתאפסת בתחילת כל חודש</p>`;
+      html += only && only.from ? `<p class="note">🔄 הטבלה של הקבוצה סופרת מ-${dayLabel(only.from)} (איפוס של המנהל)</p>` : `<p class="note">הטבלה מתאפסת בתחילת כל חודש</p>`;
     }
+    if (me && !GROUPS.length) html += `<p class="note"><button class="who" type="button" id="lbGrp">👥 פתחו קבוצה למשפחה או לחברים</button></p>`;
     if (!me) html += `<p class="note">רוצים להופיע בטבלה? <button class="who" type="button" id="lbJoin">👤 בחרו כינוי</button></p>`;
     body.innerHTML = html;
     if (!me) $("lbJoin").onclick = openSheet;
+    if ($("lbGrp")) $("lbGrp").onclick = openGroups;
   } catch (e) { body.innerHTML = `<p class="empty">לא הצלחתי לטעון את הטבלה כרגע.</p>`; }
 }
 
@@ -697,10 +891,15 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
   else drawRound(next);
+  if (!PREVIEW) {
+    $("grp").onclick = openGroups;
+    await loadGroups();
+    if (inviteCode()) await askJoin(inviteCode());
+  }
   if (showHelp) openHelp();
 }).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
 </script>
 <!-- ?v=: raise it whenever daily-online.js changes, so a browser never pairs this page with an old cached copy (GitHub Pages: 10 min) -->
-<script type="module" src="daily-online.js?v=3"></script>
+<script type="module" src="daily-online.js?v=4"></script>
 </body>
 </html>
