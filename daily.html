@@ -916,7 +916,8 @@ drawSnd();
 // ---------- start ----------
 $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
 fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(async d => {
-  const bank = (d.events || d).filter(e => !e.approx && typeof e.y === "number");
+  // "from": a newly added event joins the daily boards only from that day, so adding events never changes a day already being played
+  const bank = (d.events || d).filter(e => !e.approx && typeof e.y === "number" && !(e.from && DAY < e.from));
   DAYS = buildDay(bank);
   if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   loadExp();
