@@ -123,7 +123,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 .lb li .rk { font: 800 16px var(--display); color: var(--muted); text-align: center; }
 .lb li .nk { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb li .sc { font: 800 16px var(--display); white-space: nowrap; }
-.lb li .sc small { font: 500 13px var(--display); color: var(--muted); margin-inline-start: 4px; }
+.lb li .sc small { font: 500 13px var(--display); color: var(--muted); margin-inline-start: 8px; unicode-bidi: isolate; }
 .lb li.mine { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
 .lb .mepos { text-align: center; font: 700 16px var(--display); }
 .lb .note, .lb .empty { text-align: center; color: var(--muted); margin: 0; }
@@ -621,10 +621,10 @@ async function showTables() {
     let rows, line;
     if (tab === "day") {
       rows = await O.dayTable(DAY);
-      line = r => `<span class="sc">${r.pts}<small>${r.res.map(x => x ? "🟩" : "🟥").join("")}</small></span>`;
+      line = r => `<span class="sc"><bdi>${r.pts}</bdi><small>${r.res.map(x => x ? "🟩" : "🟥").join("")}</small></span>`;
     } else {
       rows = await O.monthTable(DAY.slice(0, 7));
-      line = r => `<span class="sc">${r.pts}<small>${r.days} ימים</small></span>`;
+      line = r => `<span class="sc"><bdi>${r.pts}</bdi> נק׳<small>· <bdi>${r.days}</bdi> ימים</small></span>`;
     }
     // equal points share a place
     let place = 0, prev = null;
