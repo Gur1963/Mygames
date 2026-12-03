@@ -90,17 +90,18 @@ body.done .ev .cat::after { content: " · 📖"; }
 .dock .next { width: 100%; font-size: 19px; padding: 13px; }
 
 /* end of the day */
-.sum { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; text-align: center; }
-.sum .sq { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
-.sum .pts { font: 800 28px var(--display); }
-.sum .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sum .row div { border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
-.sum .row b { display: block; font: 800 22px var(--display); }
-.sum .row span { color: var(--muted); font: 600 13px var(--display); }
-.sum .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.sum .tmr { color: var(--muted); font: 600 15px var(--display); }
+.sum { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; gap: 6px; text-align: center; }
+.sum .top { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.sum .sq { font-size: 22px; letter-spacing: 3px; line-height: 1; }
+.sum .pts { font: 800 18px var(--display); }
+.sum .row { display: flex; gap: 6px 14px; justify-content: center; flex-wrap: wrap; color: var(--muted); font: 600 13px var(--display); }
+.sum .row b { color: var(--ink); font: 800 15px var(--display); }
+.sum .btns { display: flex; gap: 6px 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.sum .btns .btn { font-size: 14px; padding: 5px 12px; border-radius: 8px; }
+.sum .tmr { color: var(--muted); font: 600 13px var(--display); }
 .sum .tmr b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.sum .copied { color: var(--good); font: 700 15px var(--display); min-height: 1.2em; }
+.sum .copied { color: var(--good); font: 700 13px var(--display); }
+.sum .copied:empty { display: none; }
 .recap h3 { font: 800 18px var(--display); margin: 8px 0 4px; }
 .recap .note { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
 
@@ -497,11 +498,10 @@ function finish() {
   $("play").hidden = true; $("dock").hidden = true; $("msg").textContent = "";
   drawRounds();
   const box = $("sum"); box.hidden = false;
-  box.innerHTML = `<div class="sq"></div><div class="pts"></div>
-    <div class="row"><div><b id="sStreak"></b><span>🔥 ימים ברצף</span></div><div><b id="sMonth"></b><span>נקודות החודש</span></div><div><b id="sDays"></b><span>ימים ששיחקתם</span></div></div>
-    <div class="btns"><button class="btn" id="shareBtn" type="button">📤 שתפו את התוצאה</button><button class="btn ghost" id="copyBtn" type="button">העתקה</button></div>
-    <div class="copied" id="copied"></div>
-    <div class="tmr">ציר חדש בעוד <b id="left"></b></div>`;
+  box.innerHTML = `<div class="top"><span class="sq"></span><span class="pts"></span></div>
+    <div class="row"><span>🔥 <b id="sStreak"></b> ברצף</span><span><b id="sMonth"></b> נק׳ החודש</span><span><b id="sDays"></b> ימים</span></div>
+    <div class="btns"><button class="btn" id="shareBtn" type="button">📤 שיתוף</button><button class="btn ghost" id="copyBtn" type="button">העתקה</button><span class="tmr">ציר חדש בעוד <b id="left"></b></span></div>
+    <div class="copied" id="copied"></div>`;
   box.querySelector(".sq").textContent = squares();
   box.querySelector(".pts").textContent = `${dayPts(today)} מתוך ${MAX} נקודות`;
   $("sStreak").textContent = PREVIEW ? "–" : streak();
