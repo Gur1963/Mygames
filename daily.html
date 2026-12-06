@@ -33,6 +33,7 @@ body { height: 100dvh; display: flex; flex-direction: column; margin: 0; backgro
 .top { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
 h1 { font: 800 24px var(--display); margin: 0; }
 h1 small { font: 700 16px var(--display); color: var(--muted); margin-inline-start: 6px; }
+.back[hidden] { display: none; }
 .back { color: var(--accent); font-weight: 700; text-decoration: none; padding: 6px 2px; }
 button { font: inherit; color: inherit; touch-action: manipulation; }
 .btn { font: 700 18px var(--body); padding: 11px 18px; border-radius: 10px; cursor: pointer; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -180,7 +181,7 @@ body.done .ev .cat::after { content: " · 📖"; }
 <div class="wrap">
   <div class="top">
     <h1>📅 ציר היום <small id="today"></small></h1>
-    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="howbtn" id="help" type="button" title="איך משחקים">❓ איך משחקים</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" href="index.html" target="_top">← לתפריט</a></div>
+    <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="howbtn" id="help" type="button" title="איך משחקים">❓ איך משחקים</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" id="toMenu" href="index.html" target="_top" hidden>← לתפריט</a></div>
   </div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
@@ -594,7 +595,7 @@ function openSheet(gate) {
       <fieldset><legend>כינוי חדש</legend><input id="nNick" maxlength="14" placeholder="למשל: הנמר_מחולון" autocomplete="off"><button class="btn" id="nGo" type="button">בחירת הכינוי</button></fieldset>
       <fieldset><legend>כבר יש לי כינוי</legend><input id="lNick" maxlength="14" placeholder="הכינוי" autocomplete="off"><input id="lPin" inputmode="numeric" maxlength="4" placeholder="הקוד הסודי (4 ספרות)" autocomplete="off"><button class="btn ghost" id="lGo" type="button">כניסה</button></fieldset>
       <div class="say" id="shSay"></div>
-      <div class="row2">${gate ? `<a class="btn ghost" href="index.html" target="_top">← לתפריט</a>` : `<button class="btn ghost" id="shClose" type="button">סגירה</button>`}</div></div>`;
+      ${gate ? "" : `<div class="row2"><button class="btn ghost" id="shClose" type="button">סגירה</button></div>`}</div>`;
     const say = t => ($("shSay").textContent = t);
     if ($("shInv")) O.groups.invite(inviteCode()).then(inv => { if (inv) $("shInv").textContent = `👥 הוזמנתם לקבוצה "${inv.name}". בחרו כינוי (או היכנסו לכינוי שלכם), ומיד אחר כך תצטרפו.`; }).catch(() => {});
     $("nGo").onclick = async () => {
@@ -957,6 +958,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   let showHelp = false;
   try { showHelp = sessionStorage.getItem(HELP_KEY) === "1"; sessionStorage.removeItem(HELP_KEY); } catch (e) {}
   if (O.admin.isMe() && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
+  if (O.admin.isMe()) $("toMenu").hidden = false;   // the games menu is the site manager's only: players stay in the daily game
   useStore(O && O.me() ? O.me().uid : null);
   // the boards are built only now, once the nickname is known: from PERSONAL_FROM each nickname has boards of its own
   DAYS = buildDay(bank, O.me().uid);
