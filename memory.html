@@ -200,7 +200,7 @@ const LS = "memory-setup-v3", LS_STATS = "memory-stats-v1";
 // score: 100 per pair, minus 15 per miss (a lift of two cards that didn't match); a solo player also loses 2 per second
 const PT_PAIR = 100, PT_MISS = 15, PT_SEC = 2;
 
-let setup = { count: 2, names: ["", "", "", ""], size: 1, kind: "same", special: true, hints: true };
+let setup = { count: 1, names: ["", "", "", ""], size: 3, kind: "same", special: true, hints: true };
 try { Object.assign(setup, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
 let G = null, msgTimer = 0, clockTimer = 0;
 
