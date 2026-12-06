@@ -922,7 +922,7 @@ async function showTables() {
     const mine = me && rows.find(r => r.uid === me.uid);
     const show = rows.slice(0, 30);
     if (mine && !show.includes(mine)) show.push(mine);
-    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}</span>${line(r)}</li>`).join("") + "</ol>"
+    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}${G && r.uid === G.owner ? " <span title=\"מנהל הקבוצה\">👑</span>" : ""}</span>${line(r)}</li>`).join("") + "</ol>"
       : `<p class="empty">${G ? "עוד אף אחד מהקבוצה לא שיחק." : "עוד אין כאן אף אחד. תהיו הראשונים!"}</p>`;
     if (mine) html += `<div class="mepos">אתם במקום ${mine.place} מתוך ${rows.length}</div>`;
     if (tab === "month") {
