@@ -96,12 +96,13 @@ body.done .ev .cat::after { content: " · 📖"; }
 .sum .pts { font: 800 18px var(--display); }
 .sum .row { display: flex; gap: 6px 14px; justify-content: center; flex-wrap: wrap; color: var(--muted); font: 600 13px var(--display); }
 .sum .row b { color: var(--ink); font: 800 15px var(--display); }
-.sum .btns { display: flex; gap: 6px 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
-.sum .btns .btn { font-size: 14px; padding: 5px 12px; border-radius: 8px; }
-.sum .tmr { color: var(--muted); font: 600 13px var(--display); }
-.sum .tmr b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.sum .copied { color: var(--good); font: 700 13px var(--display); }
-.sum .copied:empty { display: none; }
+.sum .tmr { color: var(--muted); font: 600 14px var(--display); }
+.sum .tmr b { color: var(--ink); font: 800 16px var(--display); font-variant-numeric: tabular-nums; }
+.sum .mg { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 6px; }
+.sum .mg .lbl { color: var(--muted); font: 600 13px var(--display); }
+.sum .mg button { border: 2px solid var(--line); background: transparent; color: var(--ink); border-radius: 9px; padding: 3px 10px; font: 700 14px var(--display); cursor: pointer; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sum .mg button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.sum .mg button.add { border-style: dashed; color: var(--muted); }
 .recap h3 { font: 800 18px var(--display); margin: 8px 0 4px; }
 .recap .note { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
 
@@ -492,10 +493,6 @@ function answer(k) {
 
 // ---------- end of the day ----------
 const squares = () => today.res.map(ok => ok ? "🟩" : "🟥").join("");
-function shareText() {
-  const url = location.href.split(/[?#]/)[0];
-  return `📅 ציר היום · ${dayLabel(DAY)}\n${squares()} · ${dayPts(today)}/${MAX} נק׳ · 🔥${streak()}\n${url}`;
-}
 let tmr = null;
 function finish() {
   clearInterval(clock);
@@ -504,23 +501,11 @@ function finish() {
   drawRounds();
   const box = $("sum"); box.hidden = false;
   box.innerHTML = `<div class="top"><span class="sq"></span><span class="pts"></span></div>
-    <div class="row"><span>🔥 <b id="sStreak"></b> ברצף</span><span><b id="sMonth"></b> נק׳ החודש</span><span><b id="sDays"></b> ימים</span></div>
-    <div class="btns"><button class="btn" id="shareBtn" type="button">📤 שיתוף</button><button class="btn ghost" id="copyBtn" type="button">העתקה</button><span class="tmr">ציר חדש בעוד <b id="left"></b></span></div>
-    <div class="copied" id="copied"></div>`;
+    <div class="tmr">⏳ השאלון הבא בעוד <b id="left"></b></div>
+    <div class="mg" id="myGroups" hidden></div>`;
   box.querySelector(".sq").textContent = squares();
   box.querySelector(".pts").textContent = `${dayPts(today)} מתוך ${MAX} נקודות`;
-  $("sStreak").textContent = PREVIEW ? "–" : streak();
-  $("sMonth").textContent = PREVIEW ? "–" : monthPts();
-  $("sDays").textContent = PREVIEW ? "–" : Object.values(S.days).filter(d => d.res.length === ROUNDS.length).length;
-  $("shareBtn").onclick = async () => {
-    const text = shareText();
-    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-  };
-  $("copyBtn").onclick = async () => {
-    try { await navigator.clipboard.writeText(shareText()); $("copied").textContent = "✓ הועתק. אפשר להדביק בוואטסאפ"; }
-    catch (e) { $("copied").textContent = "לא הצלחתי להעתיק"; }
-  };
+  drawMyGroups();
   const tickLeft = () => {
     const p = israelParts(), s = 86400 - (+p.hour * 3600 + +p.minute * 60 + +p.second);
     if (!PREVIEW && todayKey() !== DAY) return location.reload();
@@ -670,6 +655,20 @@ async function loadGroups() {
   try { GROUPS = await O.groups.mine(); } catch (e) { GROUPS = []; }
   if (scope !== "all" && !GROUPS.some(g => g.gid === scope)) setScope("all");
   $("grp").hidden = false;
+  drawMyGroups();
+}
+// "my groups" in the end-of-day box: tap a group to see its table, ➕ opens the groups screen (create / join)
+function drawMyGroups() {
+  const el = $("myGroups");
+  if (!el || PREVIEW || !O || !O.me()) return;
+  el.hidden = false;
+  el.innerHTML = `<span class="lbl">👥 הקבוצות שלי:</span>`
+    + GROUPS.map(g => `<button type="button" data-s="${esc(g.gid)}" aria-pressed="${g.gid === scope}">${esc(g.name)}</button>`).join("")
+    + `<button type="button" class="add">${GROUPS.length ? "➕" : "➕ פתיחת קבוצה"}</button>`;
+  el.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {
+    setScope(b.dataset.s); drawMyGroups(); showTables(); $("lb").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  el.querySelector(".add").onclick = openGroups;
 }
 async function membersOf(gid, fresh) {
   if (fresh || !MEM.has(gid)) MEM.set(gid, await O.groups.members(gid));
@@ -878,7 +877,7 @@ async function showTables() {
   const G = scope !== "all" && GROUPS.find(g => g.gid === scope);
   const scopes = GROUPS.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כולם</button>${GROUPS.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
   lb.innerHTML = `<h2>🏆 ${G ? esc(G.name) : "הטבלה"}</h2>${scopes}<div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
-  lb.querySelectorAll(".scopes button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === (G ? G.gid : "all")); b.onclick = () => { setScope(b.dataset.s); showTables(); }; });
+  lb.querySelectorAll(".scopes button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === (G ? G.gid : "all")); b.onclick = () => { setScope(b.dataset.s); drawMyGroups(); showTables(); }; });
   lb.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; showTables(); }; });
   const body = $("lbBody");
   try {
