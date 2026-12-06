@@ -9,7 +9,7 @@
 <style>
 /* "ציר היום": a daily timeline challenge, the same for everyone on the same day (Israel time).
    3 rounds; each round shows 5 dated events and one card to put among them. Round 1 is spread over decades, round 3 over a few years.
-   No server: every device builds the same boards from the date and questions/events.json; results stay in this browser. */
+   No server: every device builds the boards from the date, the nickname (from 2026-12-07) and questions/events.json; results stay in this browser. */
 :root {
   --bg: #f3f1ec; --panel: #fdfcf9; --ink: #1f1c17; --muted: #6a6457; --line: #dcd6c8;
   --accent: #b5541c; --accent-ink: #ffffff; --card: #ffffff;
@@ -212,7 +212,7 @@ const BOARD = 5;
 const BASE = "tl-daily";
 let KEY = BASE;
 
-// ---------- the day, by Israel time, so everyone gets the same boards ----------
+// ---------- the day, by Israel time (the boards change at midnight in Israel) ----------
 function israelParts(d = new Date()) {
   const p = {};
   for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit",
@@ -252,20 +252,25 @@ function cmp(a, b) {
 // Separate pools: fame 1 (round 1, one card a day) and fame exactly 2 (rounds 2-3, two a day), so no card serves both.
 // If the day's card can't make a board, the stand-in comes from half a pool away (not tomorrow's card). Earlier days keep the old random pick.
 const ORDER_FROM = "2026-12-03";
+// From PERSONAL_FROM on, every nickname gets boards of its own (seeded by its uid as well as the day), so players can't pass
+// answers to each other; each nickname also has its own no-repeat order of cards. Earlier days stay the same for everyone.
+const PERSONAL_FROM = "2026-12-07";
+let WHO = "";   // "|<uid>" from PERSONAL_FROM on, "" before it
 function handOrder(bank, ri) {
   const R = ROUNDS[ri], same = ROUNDS.filter(x => x.fame === R.fame).length, slot = ROUNDS.slice(0, ri).filter(x => x.fame === R.fame).length;
   const low = ROUNDS.filter(x => x.fame < R.fame).length ? Math.max(...ROUNDS.filter(x => x.fame < R.fame).map(x => x.fame)) : 0;
   const pool = bank.filter(e => e.f <= R.fame && e.f > low).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : a.y - b.y));
   const n = Math.round((Date.parse(DAY) - Date.parse(ORDER_FROM)) / 864e5), idx = n * same + slot, L = pool.length;
-  const cycle = c => shuffle(pool, rng(hash("order|" + R.fame + "|" + c)));
+  const cycle = c => shuffle(pool, rng(hash("order|" + R.fame + "|" + c + WHO)));
   const c = Math.floor(idx / L);
   const seq = cycle(c).concat(cycle(c + 1)), i = idx % L, far = i + Math.floor(L / 2);
   return [seq[i]].concat(seq.slice(far), seq.slice(i + 1, far));   // this day's card first; stand-ins from half a pool away
 }
-function buildDay(bank) {
+function buildDay(bank, uid) {
+  WHO = uid && DAY >= PERSONAL_FROM ? "|" + uid : "";
   const used = new Set(), out = [];
   ROUNDS.forEach((R, ri) => {
-    const r = rng(hash(DAY + "|" + ri));
+    const r = rng(hash(DAY + "|" + ri + WHO));
     const cands = DAY >= ORDER_FROM ? handOrder(bank, ri) : shuffle(bank.filter(e => e.f <= R.fame), r);
     for (const h of cands) {
       if (used.has(h.t)) continue;
@@ -288,7 +293,7 @@ function buildDay(bank) {
   // a spare card for each round (one swap per round): as well known as the hand card, near it in time,
   // never sharing a date with a board card, and not used anywhere else today. Picked last, so the boards above stay the same.
   out.forEach((D, ri) => {
-    const r = rng(hash(DAY + "|" + ri + "|swap")), R = ROUNDS[ri];
+    const r = rng(hash(DAY + "|" + ri + "|swap" + WHO)), R = ROUNDS[ri];
     D.alt = shuffle(bank.filter(e => e.f <= R.fame && !used.has(e.t) && Math.abs(e.y - D.hand.y) <= R.span && D.board.every(c => cmp(c, e) !== 0)), r)[0] || null;
     if (D.alt) used.add(D.alt.t);
   });
@@ -635,7 +640,7 @@ function openHelp() {
   sh.hidden = false;
   sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>❓ איך משחקים ציר היום</h3>
     <ol class="how">
-      <li>כל יום יש <b>3 סבבים</b>, וכולם מקבלים בדיוק את אותם לוחות.</li>
+      <li>כל יום יש <b>3 סבבים</b>, ולכל שחקן יש לוחות משלו, כך שאי אפשר להעביר תשובות. כל השחקנים מקבלים את אותה רמת קושי.</li>
       <li>בכל סבב יש <b>5 אירועים עם תאריכים</b>, מסודרים מהמוקדם (למעלה) למאוחר (למטה), ולמטה <b>הקלף שלכם</b>: אירוע בלי תאריך.</li>
       <li>הקישו על <b>+</b> במקום שבו הקלף שלכם נכנס בציר: לפני כולם, בין שני אירועים או אחרי כולם.</li>
       <li>לא מכירים את הקלף? אפשר <b>להחליף קלף פעם אחת ביום</b> 🔄, באיזה סבב שתבחרו. השעון ממשיך לרוץ.</li>
@@ -923,8 +928,6 @@ $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
 fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(async d => {
   // "from": a newly added event joins the daily boards only from that day, so adding events never changes a day already being played
   const bank = (d.events || d).filter(e => !e.approx && typeof e.y === "number" && !(e.from && DAY < e.from));
-  DAYS = buildDay(bank);
-  if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   loadExp();
   O = await onlineP;
   // playing needs a nickname: without the online part there is nothing to sign in to, without a nickname only the sign-in screen
@@ -935,6 +938,9 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   try { showHelp = sessionStorage.getItem(HELP_KEY) === "1"; sessionStorage.removeItem(HELP_KEY); } catch (e) {}
   if (O.admin.isMe() && !PREVIEW) { $("gear").hidden = false; $("gear").onclick = openAdmin; }
   useStore(O && O.me() ? O.me().uid : null);
+  // the boards are built only now, once the nickname is known: from PERSONAL_FROM each nickname has boards of its own
+  DAYS = buildDay(bank, O.me().uid);
+  if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
