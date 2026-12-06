@@ -34,6 +34,7 @@ body { height: 100dvh; display: flex; flex-direction: column; margin: 0; backgro
 h1 { font: 800 24px var(--display); margin: 0; }
 h1 small { font: 700 16px var(--display); color: var(--muted); margin-inline-start: 6px; }
 .back[hidden] { display: none; }
+.howh { margin: 12px 0 4px; font: 800 16px var(--display); }
 .back { color: var(--accent); font-weight: 700; text-decoration: none; padding: 6px 2px; }
 button { font: inherit; color: inherit; touch-action: manipulation; }
 .btn { font: 700 18px var(--body); padding: 11px 18px; border-radius: 10px; cursor: pointer; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -639,6 +640,14 @@ function openHelp() {
       <li>אחרי שעניתם, הקישו על כל קלף כדי לקרוא את הסיפור שלו 📖</li>
       <li>בסוף היום רואים את <b>טבלת היום</b> ואת <b>טבלת החודש</b>. מי שלא משחק יום מסוים מפסיד את הנקודות של אותו יום. הטבלה מתאפסת בתחילת כל חודש.</li>
       <li>לוחות חדשים בכל יום ב-00:00 (שעון ישראל). בנייד אחר נכנסים עם הכינוי והקוד הסודי.</li>
+    </ol>
+    <h4 class="howh">👥 קבוצה משלכם</h4>
+    <ol class="how">
+      <li>רוצים טבלה רק למשפחה, לחברים או לעבודה? לוחצים על <b>👥</b> למעלה, כותבים שם תחת <b>➕ קבוצה חדשה</b> ולוחצים <b>פתיחת הקבוצה</b>.</li>
+      <li>שולחים לחברים את <b>📨 קישור ההזמנה</b> (למשל בקבוצת הוואטסאפ). כל מי שנכנס דרכו מצטרף לקבוצה. כל חבר בקבוצה יכול לשלוח את ההזמנה הלאה.</li>
+      <li>לקבוצה יש טבלת יום וטבלת חודש משלה. בוחרים אותה בכפתורים שמעל הטבלה. הנקודות נספרות פעם אחת, ומופיעות גם בטבלה הכללית וגם בכל הקבוצות שלכם.</li>
+      <li>מי שפתח את הקבוצה הוא <b>הקפטן</b> 🧑‍✈️, והסימן מופיע ליד הכינוי שלו בטבלה. הקפטן יכול לשנות את שם הקבוצה, להוציא חבר, להחליף את קישור ההזמנה (הישן מפסיק לעבוד), לאפס את טבלת הקבוצה ולמחוק אותה. את הנקודות של השחקנים הוא לא יכול לשנות.</li>
+      <li>בטבלה <b>🌍 כללית</b> משחקים כל השחקנים, והקפטן שלה הוא מנהל המשחק.</li>
     </ol>
     <div class="row2"><button class="btn" id="hClose" type="button">הבנתי, משחקים!</button></div></div>`;
   $("hClose").onclick = () => (sh.hidden = true);
