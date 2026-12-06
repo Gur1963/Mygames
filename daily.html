@@ -667,7 +667,7 @@ async function loadGroups() {
   drawMyGroups();
 }
 // "my groups" in the end-of-day box: tap a group to see its table, ➕ opens the groups screen (create / join).
-// The site manager sees every group; anyone else who both opened groups (👑, they manage them) and joined others' groups
+// The site manager sees every group; anyone else who both opened groups (🧑‍✈️, they manage them) and joined others' groups
 // can filter: all / the ones I manage / the ones I joined.
 let gFilter = "all";
 function drawMyGroups() {
@@ -678,14 +678,14 @@ function drawMyGroups() {
   if (!both) gFilter = "all";
   fl.hidden = !both;
   if (both) {
-    fl.innerHTML = [["all", "הכל"], ["mgr", "👑 שאני מנהל"], ["mem", "👥 שאני חבר"]]
+    fl.innerHTML = [["all", "הכל"], ["mgr", "🧑‍✈️ שאני מנהל"], ["mem", "👥 שאני חבר"]]
       .map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === gFilter}">${t}</button>`).join("");
     fl.querySelectorAll("button").forEach(b => b.onclick = () => { gFilter = b.dataset.f; drawMyGroups(); });
   }
   const list = admin ? VIEW : GROUPS.filter(g => gFilter === "all" || (gFilter === "mgr") === mine(g));
   el.hidden = false;
-  el.innerHTML = `<span class="lbl">${admin ? "👑 כל הקבוצות:" : "👥 הקבוצות שלי:"}</span>`
-    + list.map(g => `<button type="button" data-s="${esc(g.gid)}" aria-pressed="${g.gid === scope}">${!admin && mine(g) ? "👑 " : ""}${esc(g.name)}</button>`).join("")
+  el.innerHTML = `<span class="lbl">${admin ? "🧑‍✈️ כל הקבוצות:" : "👥 הקבוצות שלי:"}</span>`
+    + list.map(g => `<button type="button" data-s="${esc(g.gid)}" aria-pressed="${g.gid === scope}">${!admin && mine(g) ? "🧑‍✈️ " : ""}${esc(g.name)}</button>`).join("")
     + `<button type="button" class="add">${GROUPS.length ? "➕" : "➕ פתיחת קבוצה"}</button>`;
   el.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {
     setScope(b.dataset.s); drawMyGroups(); showTables(); $("lb").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -775,7 +775,7 @@ async function openManage(g, back) {
   ms.forEach(m => {
     const li = document.createElement("li");
     li.innerHTML = `<span></span>`;
-    li.querySelector("span").textContent = m.nick + (m.uid === g.owner ? " 👑" : "");
+    li.querySelector("span").textContent = m.nick + (m.uid === g.owner ? " 🧑‍✈️" : "");
     if (m.uid !== g.owner) {
       const x = document.createElement("button"); x.type = "button"; x.className = "btn ghost sm"; x.textContent = "🚪 הוצאה";
       x.onclick = async () => {
@@ -922,7 +922,7 @@ async function showTables() {
     const mine = me && rows.find(r => r.uid === me.uid);
     const show = rows.slice(0, 30);
     if (mine && !show.includes(mine)) show.push(mine);
-    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}${G && r.uid === G.owner ? " <span title=\"מנהל הקבוצה\">👑</span>" : ""}</span>${line(r)}</li>`).join("") + "</ol>"
+    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}${G && r.uid === G.owner ? " <span title=\"מנהל הקבוצה\">🧑‍✈️</span>" : ""}</span>${line(r)}</li>`).join("") + "</ol>"
       : `<p class="empty">${G ? "עוד אף אחד מהקבוצה לא שיחק." : "עוד אין כאן אף אחד. תהיו הראשונים!"}</p>`;
     if (mine) html += `<div class="mepos">אתם במקום ${mine.place} מתוך ${rows.length}</div>`;
     if (tab === "month") {
