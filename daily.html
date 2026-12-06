@@ -890,6 +890,8 @@ async function openAdmin() {
 
 // after the day's three rounds: send the result (once) and show the tables
 let tab = "month";
+// the general table marks the site manager as its captain (nicknames are unique; same name as ADMIN_NICK in daily-online.js)
+const SITE_CAPTAIN = "הדוב הגדול";
 async function showTables() {
   const lb = $("lb");
   if (!O || PREVIEW) { lb.hidden = true; return; }
@@ -897,8 +899,8 @@ async function showTables() {
   const me = O.me();
   if (me && today.res.length === ROUNDS.length) { try { await O.submit(DAY, today.res, dayPts(today)); } catch (e) {} }
   const G = scope !== "all" && VIEW.find(g => g.gid === scope);
-  const scopes = VIEW.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כולם</button>${VIEW.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
-  lb.innerHTML = `<h2>🏆 ${G ? esc(G.name) : "הטבלה"}</h2>${scopes}<div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
+  const scopes = VIEW.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כללית</button>${VIEW.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
+  lb.innerHTML = `<h2>🏆 ${G ? esc(G.name) : "כללית"}</h2>${scopes}<div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
   lb.querySelectorAll(".scopes button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === (G ? G.gid : "all")); b.onclick = () => { setScope(b.dataset.s); drawMyGroups(); showTables(); }; });
   lb.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; showTables(); }; });
   const body = $("lbBody");
@@ -922,7 +924,7 @@ async function showTables() {
     const mine = me && rows.find(r => r.uid === me.uid);
     const show = rows.slice(0, 30);
     if (mine && !show.includes(mine)) show.push(mine);
-    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}${G && r.uid === G.owner ? " <span title=\"מנהל הקבוצה\">🧑‍✈️</span>" : ""}</span>${line(r)}</li>`).join("") + "</ol>"
+    let html = rows.length ? "<ol>" + show.map(r => `<li class="${me && r.uid === me.uid ? "mine" : ""}"><span class="rk">${r.place}</span><span class="nk">${esc(r.nick)}${(G ? r.uid === G.owner : r.nick.trim().toLowerCase() === SITE_CAPTAIN) ? ` <span title="${G ? "מנהל הקבוצה" : "מנהל המשחק"}">🧑‍✈️</span>` : ""}</span>${line(r)}</li>`).join("") + "</ol>"
       : `<p class="empty">${G ? "עוד אף אחד מהקבוצה לא שיחק." : "עוד אין כאן אף אחד. תהיו הראשונים!"}</p>`;
     if (mine) html += `<div class="mepos">אתם במקום ${mine.place} מתוך ${rows.length}</div>`;
     if (tab === "month") {
