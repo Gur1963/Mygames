@@ -103,6 +103,9 @@ body.done .ev .cat::after { content: " · 📖"; }
 .sum .mg button { border: 2px solid var(--line); background: transparent; color: var(--ink); border-radius: 9px; padding: 3px 10px; font: 700 14px var(--display); cursor: pointer; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sum .mg button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .sum .mg button.add { border-style: dashed; color: var(--muted); }
+.sum .mf { display: flex; gap: 4px; justify-content: center; }
+.sum .mf button { border: 0; background: transparent; color: var(--muted); border-radius: 7px; padding: 2px 8px; font: 700 12px var(--display); cursor: pointer; }
+.sum .mf button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .recap h3 { font: 800 18px var(--display); margin: 8px 0 4px; }
 .recap .note { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
 
@@ -502,6 +505,7 @@ function finish() {
   const box = $("sum"); box.hidden = false;
   box.innerHTML = `<div class="top"><span class="sq"></span><span class="pts"></span></div>
     <div class="tmr">⏳ השאלון הבא בעוד <b id="left"></b></div>
+    <div class="mf" id="myFilter" hidden></div>
     <div class="mg" id="myGroups" hidden></div>`;
   box.querySelector(".sq").textContent = squares();
   box.querySelector(".pts").textContent = `${dayPts(today)} מתוך ${MAX} נקודות`;
@@ -651,19 +655,36 @@ const setScope = v => { scope = v; try { localStorage.setItem(SCOPE_KEY, v); } c
 const BASE_URL = location.href.split(/[?#]/)[0];
 const inviteUrl = g => BASE_URL + "?g=" + g.code;
 const isMgr = g => !!O.me() && (g.owner === O.me().uid || O.admin.isMe());
+// VIEW = the groups whose tables this nickname can open: its own groups, or every group for the site manager (הדוב הגדול)
+let VIEW = [];
 async function loadGroups() {
   try { GROUPS = await O.groups.mine(); } catch (e) { GROUPS = []; }
-  if (scope !== "all" && !GROUPS.some(g => g.gid === scope)) setScope("all");
+  VIEW = GROUPS;
+  if (O.admin.isMe()) { try { VIEW = await O.groups.all(); } catch (e) {} }
+  if (scope !== "all" && !VIEW.some(g => g.gid === scope)) setScope("all");
   $("grp").hidden = false;
   drawMyGroups();
 }
-// "my groups" in the end-of-day box: tap a group to see its table, ➕ opens the groups screen (create / join)
+// "my groups" in the end-of-day box: tap a group to see its table, ➕ opens the groups screen (create / join).
+// The site manager sees every group; anyone else who both opened groups (👑, they manage them) and joined others' groups
+// can filter: all / the ones I manage / the ones I joined.
+let gFilter = "all";
 function drawMyGroups() {
-  const el = $("myGroups");
+  const el = $("myGroups"), fl = $("myFilter");
   if (!el || PREVIEW || !O || !O.me()) return;
+  const admin = O.admin.isMe(), mine = g => g.owner === O.me().uid;
+  const both = !admin && GROUPS.some(mine) && GROUPS.some(g => !mine(g));
+  if (!both) gFilter = "all";
+  fl.hidden = !both;
+  if (both) {
+    fl.innerHTML = [["all", "הכל"], ["mgr", "👑 שאני מנהל"], ["mem", "👥 שאני חבר"]]
+      .map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === gFilter}">${t}</button>`).join("");
+    fl.querySelectorAll("button").forEach(b => b.onclick = () => { gFilter = b.dataset.f; drawMyGroups(); });
+  }
+  const list = admin ? VIEW : GROUPS.filter(g => gFilter === "all" || (gFilter === "mgr") === mine(g));
   el.hidden = false;
-  el.innerHTML = `<span class="lbl">👥 הקבוצות שלי:</span>`
-    + GROUPS.map(g => `<button type="button" data-s="${esc(g.gid)}" aria-pressed="${g.gid === scope}">${esc(g.name)}</button>`).join("")
+  el.innerHTML = `<span class="lbl">${admin ? "👑 כל הקבוצות:" : "👥 הקבוצות שלי:"}</span>`
+    + list.map(g => `<button type="button" data-s="${esc(g.gid)}" aria-pressed="${g.gid === scope}">${!admin && mine(g) ? "👑 " : ""}${esc(g.name)}</button>`).join("")
     + `<button type="button" class="add">${GROUPS.length ? "➕" : "➕ פתיחת קבוצה"}</button>`;
   el.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {
     setScope(b.dataset.s); drawMyGroups(); showTables(); $("lb").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -874,8 +895,8 @@ async function showTables() {
   lb.hidden = false;
   const me = O.me();
   if (me && today.res.length === ROUNDS.length) { try { await O.submit(DAY, today.res, dayPts(today)); } catch (e) {} }
-  const G = scope !== "all" && GROUPS.find(g => g.gid === scope);
-  const scopes = GROUPS.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כולם</button>${GROUPS.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
+  const G = scope !== "all" && VIEW.find(g => g.gid === scope);
+  const scopes = VIEW.length ? `<div class="scopes"><button type="button" data-s="all">🌍 כולם</button>${VIEW.map(g => `<button type="button" data-s="${esc(g.gid)}">👥 ${esc(g.name)}</button>`).join("")}</div>` : "";
   lb.innerHTML = `<h2>🏆 ${G ? esc(G.name) : "הטבלה"}</h2>${scopes}<div class="tabs"><button type="button" data-t="day">היום</button><button type="button" data-t="month">החודש</button></div><div id="lbBody"><p class="note">טוען...</p></div>`;
   lb.querySelectorAll(".scopes button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === (G ? G.gid : "all")); b.onclick = () => { setScope(b.dataset.s); drawMyGroups(); showTables(); }; });
   lb.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; showTables(); }; });
