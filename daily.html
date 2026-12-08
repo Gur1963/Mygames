@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- inside the Android app the page must not draw under the phone's status bar and buttons: without viewport-fit=cover
+     the app keeps the whole page inside the free area (Capacitor SystemBars checks this tag when the page shows) -->
+<script>if (window.Capacitor || window.androidBridge) document.querySelector('meta[name="viewport"]').content = "width=device-width,initial-scale=1";</script>
 <title>ציר היום</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
