@@ -178,6 +178,24 @@ body.done .ev .cat::after { content: " · 📖"; }
 .mlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .sheet .ok { color: var(--good); font: 700 15px var(--display); }
 .sheet .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+/* practice round (🎯 from the how-to-play sheet): a fixed easy board with step-by-step bubbles, no clock, not counted */
+.sheet .btn.try { width: 100%; font-size: 19px; padding: 13px; }
+.tut { position: fixed; inset: 0; z-index: 44; background: var(--bg); display: flex; flex-direction: column; }
+.tut .tbub { flex: none; background: var(--accent); color: var(--accent-ink); padding: 12px 14px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+.tut .tbub > * { max-width: 560px; margin-inline: auto; }
+.tut .tbub .st { font: 700 13px var(--display); opacity: .85; display: flex; justify-content: space-between; }
+.tut .tbub .st button { border: 0; background: transparent; color: inherit; font: 700 13px var(--display); cursor: pointer; text-decoration: underline; padding: 0; }
+.tut .tbub p { margin: 4px auto 0; font: 700 18px var(--body); line-height: 1.45; }
+.tut .tbub .btn { margin-top: 8px; background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+.tut .tmain { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.tut .tmain > * { max-width: 560px; margin-inline: auto; }
+.tut .ins { display: flex; }
+#tut .ev .cat::after { content: none; }
+.tut.ans .ev { cursor: pointer; }
+#tut.ans .ev .cat::after { content: " · 📖"; }
+.tut .tfocus { outline: 4px solid var(--accent); outline-offset: 3px; border-radius: 10px; animation: tfocus 1.4s ease-in-out infinite; }
+@keyframes tfocus { 50% { outline-color: color-mix(in srgb, var(--accent) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tut .tfocus { animation: none; } }
 </style>
 </head>
 <body>
@@ -633,6 +651,7 @@ function openHelp() {
   const sh = $("sheet");
   sh.hidden = false;
   sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>❓ איך משחקים ציר היום</h3>
+    <button class="btn try" id="hTry" type="button">🎯 סבב ניסיון: לומדים תוך כדי משחק</button>
     <ol class="how">
       <li>כל יום יש <b>3 סבבים</b>, ולכל שחקן יש לוחות משלו, כך שאי אפשר להעביר תשובות. כל השחקנים מקבלים את אותה רמת קושי.</li>
       <li>בכל סבב יש <b>5 אירועים עם תאריכים</b>, מסודרים מהמוקדם (למעלה) למאוחר (למטה), ולמטה <b>הקלף שלכם</b>: אירוע בלי תאריך.</li>
@@ -654,9 +673,106 @@ function openHelp() {
     </ol>
     <div class="row2"><button class="btn" id="hClose" type="button">הבנתי, משחקים!</button></div></div>`;
   $("hClose").onclick = () => (sh.hidden = true);
+  $("hTry").onclick = () => { sh.hidden = true; openPractice(); };
   sh.onclick = ev => { if (ev.target === sh) sh.hidden = true; };
 }
 $("help").onclick = openHelp;
+
+// ---------- practice round: a fixed, very easy board, explained step by step; no clock, nothing saved or counted ----------
+// The events are copied from questions/events.json (same titles), so their stories (📖) open as in the real game.
+const PRACTICE = {
+  board: [
+    { t: "קולומבוס מגיע לאמריקה", y: 1492, m: 10, d: 12, cat: "גאוגרפיה" },
+    { t: "טביעת הטיטניק", y: 1912, m: 4, d: 15, cat: "היסטוריה" },
+    { t: "נחיתת האדם הראשון על הירח", y: 1969, m: 7, d: 20, cat: "מדע" },
+    { t: "נפילת חומת ברלין", y: 1989, m: 11, d: 9, cat: "היסטוריה" },
+    { t: "פיגועי 11 בספטמבר בארצות הברית", y: 2001, m: 9, d: 11, cat: "היסטוריה" },
+  ],
+  hand: { t: "הכרזת העצמאות של מדינת ישראל", y: 1948, m: 5, d: 14, cat: "ישראל" },
+};
+function openPractice() {
+  document.getElementById("tut")?.remove();
+  const P = PRACTICE, right = P.board.filter(e => cmp(e, P.hand) < 0).length;
+  const T = document.createElement("div"); T.className = "tut"; T.id = "tut";
+  T.setAttribute("role", "dialog"); T.setAttribute("aria-modal", "true");
+  T.innerHTML = `<div class="tbub"><div class="st"><span id="tStep"></span><button type="button" id="tQuit">✕ יציאה מהאימון</button></div><p id="tTxt"></p><div id="tBtns"></div></div>
+    <div class="tmain"><div class="end-lbl">▲ מוקדם יותר</div><div class="board" id="tBoard"></div><div class="end-lbl">▼ מאוחר יותר</div></div>
+    <div class="dock" id="tDock"></div>`;
+  document.body.appendChild(T);
+  const close = () => T.remove();
+  T.querySelector("#tQuit").onclick = close;
+  const N = 5;
+  let picked = null;
+  const card = (e, cls) => { const d = evEl(e, cls); d.onclick = () => { if (T.classList.contains("ans")) showStory(e); }; return d; };
+  function draw(focus) {
+    const b = T.querySelector("#tBoard"); b.innerHTML = "";
+    for (let k = 0; k <= P.board.length; k++) {
+      if (picked === null) {
+        const plus = document.createElement("button"); plus.type = "button"; plus.className = "ins" + (focus === "plus" ? " tfocus" : "");
+        plus.innerHTML = k === 0 ? "<b>+</b> לפני כולם" : k === P.board.length ? "<b>+</b> אחרי כולם" : "<b>+</b> כאן";
+        plus.disabled = focus !== "plus";
+        plus.onclick = () => pick(k);
+        b.appendChild(plus);
+      } else {
+        if (k === right) b.appendChild(card(P.hand, "new " + (picked === right ? "ok" : "no")));
+        if (k === picked && picked !== right) { const g = evEl(P.hand, "ghost"); g.querySelector(".date").textContent = "✗ כאן שמתם"; b.appendChild(g); }
+      }
+      if (k < P.board.length) b.appendChild(card(P.board[k], focus === "board" ? "tfocus" : ""));
+    }
+    const dock = T.querySelector("#tDock"); dock.innerHTML = "";
+    if (picked === null) {
+      const h = document.createElement("div"); h.className = "hand" + (focus === "hand" ? " tfocus" : "");
+      h.innerHTML = `<div class="cat"></div><div class="t"></div>`;
+      h.querySelector(".cat").textContent = "הקלף שלכם · " + P.hand.cat;
+      h.querySelector(".t").textContent = P.hand.t;
+      dock.appendChild(h);
+    } else dock.hidden = true;
+  }
+  function say(step, html, btn, onBtn) {
+    T.querySelector("#tStep").textContent = `🎯 סבב ניסיון · שלב ${step} מתוך ${N}`;
+    T.querySelector("#tTxt").innerHTML = html;
+    const bs = T.querySelector("#tBtns"); bs.innerHTML = "";
+    if (btn) { const x = document.createElement("button"); x.type = "button"; x.className = "btn"; x.textContent = btn; x.onclick = onBtn; bs.appendChild(x); x.focus(); }
+  }
+  function s1() {
+    draw("");
+    say(1, "זה סבב אימון: <b>אין שעון</b> והוא <b>לא נספר</b> בטבלה. במשחק האמיתי יש 3 סבבים כאלה בכל יום.", "הבא ←", s2);
+  }
+  function s2() {
+    draw("board");
+    say(2, "אלה <b>5 אירועים עם תאריכים</b>. הם מסודרים לפי הזמן: <b>המוקדם ביותר למעלה</b>, המאוחר ביותר למטה.", "הבא ←", s3);
+    T.querySelector(".tmain").scrollTop = 0;
+  }
+  function s3() {
+    draw("hand");
+    say(3, "למטה, במסגרת הכתומה, <b>הקלף שלכם</b>: אירוע <b>בלי תאריך</b>. המשימה: למצוא איפה הוא נכנס בציר.", "הבא ←", s4);
+  }
+  function s4() {
+    draw("plus");
+    say(4, "עכשיו תורכם: <b>הקישו על + במקום שבו הקלף נכנס</b>. לפני כולם, בין שני אירועים, או אחרי כולם.");
+    T.querySelector(".tmain").scrollTop = 0;
+  }
+  function pick(k) {
+    picked = k; T.classList.add("ans");
+    const ok = k === right;
+    ok ? sGood() : sBad();
+    draw("");
+    say(5, (ok ? "✓ <b>נכון!</b> " : "✗ <b>לא בדיוק</b>, אבל זה רק אימון 🙂 המקום הנכון מסומן בצבע. ")
+      + "במשחק האמיתי תשובה נכונה שווה <b>1, 2 או 3 נקודות</b>, לפי הסבב. <b>הקישו על כל קלף</b> כדי לקרוא את הסיפור שלו 📖", "הבא ←", s6);
+    T.querySelector(".ev.new")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function s6() {
+    T.querySelector("#tStep").textContent = "🎯 סבב ניסיון · סיום";
+    T.querySelector("#tTxt").innerHTML = `זהו, אתם יודעים לשחק! עוד שלושה דברים במשחק האמיתי:<br>⏱ לכל סבב יש <b>${LIMIT} שניות</b>, והשעון מתחיל רק כשלוחצים ▶ מתחילים.<br>🔄 לא מכירים את הקלף? אפשר <b>להחליף קלף פעם אחת ביום</b>.<br>🏆 בסוף רואים את <b>טבלת היום</b> ואת <b>טבלת החודש</b>.`;
+    const bs = T.querySelector("#tBtns"); bs.innerHTML = "";
+    const go = document.createElement("button"); go.type = "button"; go.className = "btn"; go.textContent = "סיום, משחקים! ←"; go.onclick = close;
+    const again = document.createElement("button"); again.type = "button"; again.className = "btn"; again.textContent = "↺ עוד פעם";
+    again.style.marginInlineStart = "8px";
+    again.onclick = () => { picked = null; T.classList.remove("ans"); T.querySelector("#tDock").hidden = false; s1(); };
+    bs.append(go, again); go.focus();
+  }
+  s1();
+}
 
 // ---------- groups (Online.groups in daily-online.js) ----------
 // A group is a list of members; its tables are the shared tables filtered to them (and counted from the manager's reset day).
