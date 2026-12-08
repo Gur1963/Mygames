@@ -501,6 +501,7 @@ const squares = () => today.res.map(ok => ok ? "🟩" : "🟥").join("");
 let tmr = null;
 function finish() {
   clearInterval(clock);
+  setReminders(true);
   document.body.classList.add("done");
   $("play").hidden = true; $("dock").hidden = true; $("msg").textContent = "";
   drawRounds();
@@ -955,6 +956,39 @@ function drawSnd() { $("snd").textContent = soundOn ? "🔊" : "🔇"; $("snd").
 $("snd").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("tl-daily-sound", soundOn ? "on" : "off"); } catch (e) {} drawSnd(); };
 drawSnd();
 
+// ---------- reminders (only inside the Android app MytimelineG; in a browser this does nothing) ----------
+// The app loads this page from the site, so changing the times or texts here reaches every app on its next opening,
+// with no new download. A reminder comes only on days the game was not played yet: playing cancels the rest of today's.
+const REMIND = [
+  { at: "12:00", title: "📅 השאלון של היום מחכה", body: "3 סבבים, עד 6 נקודות לטבלת החודש" },
+  { at: "16:00", title: "⏳ עוד לא שיחקתם היום", body: "הנקודות של היום עוד מחכות לכם בטבלת החודש" },
+];
+const REMIND_DAYS = 14;
+async function setReminders(playedToday) {
+  const C = window.Capacitor;
+  if (PREVIEW || !C || !C.isNativePlatform || !C.isNativePlatform() || !C.nativePromise) return;
+  const LN = (m, o) => C.nativePromise("LocalNotifications", m, o || {});
+  try {
+    let p = await LN("checkPermissions");
+    if (p.display !== "granted") p = await LN("requestPermissions");
+    if (p.display !== "granted") return;
+    await LN("cancelAll");
+    const list = [], now = Date.now();
+    for (let d = 0; d < REMIND_DAYS; d++) {
+      if (d === 0 && playedToday) continue;
+      const day = new Date(); day.setDate(day.getDate() + d);
+      REMIND.forEach((r, i) => {
+        const [h, m] = r.at.split(":").map(Number);
+        const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0);
+        if (+t <= now + 60000) return;
+        list.push({ id: d * 10 + i + 1, title: r.title, body: r.body,
+          schedule: { at: t.toISOString(), allowWhileIdle: true }, isExactNotification: false });
+      });
+    }
+    if (list.length) await LN("schedule", { notifications: list });
+  } catch (e) { console.warn("reminders", e); }
+}
+
 // ---------- start ----------
 $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
 fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(async d => {
@@ -977,7 +1011,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
-  else drawRound(next);
+  else { drawRound(next); setReminders(false); }
   if (!PREVIEW) {
     $("grp").onclick = openGroups;
     await loadGroups();
