@@ -126,7 +126,9 @@ body.done .ev .cat::after { content: " · 📖"; }
 .who { border: 2px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: 700 15px var(--display); cursor: pointer; white-space: nowrap; }
 .who.on { background: var(--accent); color: var(--accent-ink); }
 .top .side { display: flex; align-items: center; gap: 6px 4px; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-.howbtn { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 800 14px var(--display); cursor: pointer; white-space: nowrap; }
+.howbtn { border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 6px 14px; font: 800 15px var(--display); cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); animation: howPulse 2s ease-in-out 4; }
+@keyframes howPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .howbtn { animation: none; } }
 .snd { border: 0; background: transparent; font-size: 22px; cursor: pointer; padding: 2px 4px; }
 .lb { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
 .lb h2 { font: 800 20px var(--display); margin: 0; text-align: center; }
@@ -707,7 +709,9 @@ async function membersOf(gid, fresh) {
   return MEM.get(gid);
 }
 async function shareInvite(g) {
-  const text = `👥 הצטרפו לקבוצה "${g.name}" במשחק ציר היום: 3 סבבים ביום, וטבלה משותפת רק לנו\n${inviteUrl(g)}`;
+  const text = `👥 הצטרפו לקבוצה "${g.name}" במשחק ציר היום: 3 סבבים ביום, וטבלה משותפת רק לנו\n${inviteUrl(g)}\n🔑 קוד הקבוצה: ${g.code}`;
+  // inside the Android app there is no share sheet and no new windows: opening the WhatsApp link hands it to the phone
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { location.href = "https://wa.me/?text=" + encodeURIComponent(text); return; }
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
@@ -725,7 +729,7 @@ function openGroups() {
     <div id="gList" style="display:grid;gap:8px"></div>
     <fieldset><legend>➕ קבוצה חדשה</legend><input id="gName" maxlength="24" placeholder="למשל: משפחת כהן המורחבת" autocomplete="off"><button class="btn" id="gNew" type="button">פתיחת הקבוצה</button></fieldset>
     <div class="say" id="gSay"></div>
-    <p class="muted">מצטרפים לקבוצה קיימת דרך קישור הזמנה שמקבלים מחבר בקבוצה.</p>
+    <fieldset><legend>🔑 הצטרפות עם קוד</legend><p class="muted">קיבלתם הזמנה? הקלידו את קוד הקבוצה (6 אותיות באנגלית), או פשוט פתחו את קישור ההזמנה.</p><input id="gCode" maxlength="10" placeholder="ABCDEF" autocomplete="off" autocapitalize="characters" spellcheck="false" style="direction:ltr;text-align:center;letter-spacing:3px"><button class="btn" id="gJoin" type="button">הצטרפות</button></fieldset>
     <div class="row2"><button class="btn ghost" id="gClose" type="button">סגירה</button></div>`);
   const list = $("gList"), say = t => ($("gSay").textContent = t);
   GROUPS.forEach(g => {
@@ -759,6 +763,11 @@ function openGroups() {
       $("g1Inv").onclick = () => shareInvite(g);
       $("g1Close").onclick = () => ($("sheet").hidden = true);
     } catch (e) { say(errText(e)); }
+  };
+  $("gJoin").onclick = () => {
+    const code = $("gCode").value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+    if (code.length !== 6) return say("קוד הקבוצה הוא 6 אותיות באנגלית");
+    askJoin(code);
   };
   $("gClose").onclick = () => ($("sheet").hidden = true);
 }
@@ -827,10 +836,16 @@ async function askJoin(code) {
   return new Promise(done => {
     const end = () => { $("sheet").hidden = true; done(); };
     if (!inv) {
-      sheetBox(`<h3>👥 קישור הזמנה</h3><p>${inv === null ? "הקישור הזה כבר לא בתוקף. בקשו ממי ששלח אותו קישור חדש." : "לא הצלחתי לבדוק את הקישור. נסו לפתוח אותו שוב."}</p><div class="row2"><button class="btn" id="jOk" type="button">אישור</button></div>`);
+      sheetBox(`<h3>👥 קישור הזמנה</h3><p>${inv === null ? "הקוד או הקישור הזה לא בתוקף. בדקו שהקלדתם נכון, או בקשו ממי ששלח אותו הזמנה חדשה." : "לא הצלחתי לבדוק את ההזמנה. נסו שוב."}</p><div class="row2"><button class="btn" id="jOk" type="button">אישור</button></div>`);
       $("jOk").onclick = end; return;
     }
-    if (GROUPS.some(g => g.gid === inv.gid)) { setScope(inv.gid); return done(); }
+    if (GROUPS.some(g => g.gid === inv.gid)) {
+      setScope(inv.gid);
+      if ($("sheet").hidden) return done();
+      const b = sheetBox(`<h3>👥 <span></span></h3><p>אתם כבר בקבוצה הזאת 🙂</p><div class="row2"><button class="btn" id="jOk" type="button">אישור</button></div>`);
+      b.querySelector("span").textContent = inv.name;
+      $("jOk").onclick = end; return;
+    }
     const b = sheetBox(`<h3>👥 הזמנה לקבוצה</h3><p>להצטרף לקבוצה <b></b>?</p><p class="muted">לקבוצה יש טבלה משלה. אתם ממשיכים להופיע גם בטבלה הכללית, ואפשר לצאת מהקבוצה בכל זמן.</p>
       <div class="say" id="jSay"></div><div class="row2"><button class="btn" id="jYes" type="button">✓ הצטרפות</button><button class="btn ghost" id="jNo" type="button">לא עכשיו</button></div>`);
     b.querySelector("b").textContent = inv.name;
