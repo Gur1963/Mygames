@@ -1098,6 +1098,7 @@ const REMIND = [
   { at: "16:00", title: "⏳ עוד לא שיחקתם היום", body: "הנקודות של היום עוד מחכות לכם בטבלת החודש" },
 ];
 const REMIND_DAYS = 14;
+const REMIND_CH = "daily-high";
 async function setReminders(playedToday) {
   const C = window.Capacitor;
   if (PREVIEW || !C || !C.isNativePlatform || !C.isNativePlatform() || !C.nativePromise) return;
@@ -1106,6 +1107,9 @@ async function setReminders(playedToday) {
     let p = await LN("checkPermissions");
     if (p.display !== "granted") p = await LN("requestPermissions");
     if (p.display !== "granted") return;
+    // high-importance channel: pops up at the top of the screen with the phone's notification sound + vibration
+    // (Android fixes a channel's settings once it exists: to change them, use a NEW channel id)
+    await LN("createChannel", { id: REMIND_CH, name: "תזכורות ציר היום", description: "תזכורת יומית לשחק", importance: 4, visibility: 1, vibration: true });
     await LN("cancelAll");
     const list = [], now = Date.now();
     for (let d = 0; d < REMIND_DAYS; d++) {
@@ -1115,7 +1119,7 @@ async function setReminders(playedToday) {
         const [h, m] = r.at.split(":").map(Number);
         const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0);
         if (+t <= now + 60000) return;
-        list.push({ id: d * 10 + i + 1, title: r.title, body: r.body,
+        list.push({ id: d * 10 + i + 1, title: r.title, body: r.body, channelId: REMIND_CH,
           schedule: { at: t.toISOString(), allowWhileIdle: true }, isExactNotification: false });
       });
     }
