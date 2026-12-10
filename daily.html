@@ -82,6 +82,11 @@ body.done .ev .cat::after { content: " · 📖"; }
   padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px)); }
 .dock > * { max-width: 560px; margin-inline: auto; }
 .dock .lbl { font: 700 14px var(--display); color: var(--muted); margin-bottom: 4px; }
+.skip { margin-bottom: 10px; text-align: center; }
+.skip .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.skip button { font: 700 15px var(--display); padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.skip button[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); text-decoration: line-through; }
+.skip button[aria-pressed="true"]::before { content: "✗ "; }
 .hand { position: relative; border: 3px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card));
   padding: 16px 12px 10px; margin-top: 10px; animation: handGlow 1.8s ease-in-out infinite; }
 .hand::before { content: "📍 את הקלף הזה משבצים"; position: absolute; top: -12px; inset-inline-start: 12px; background: var(--accent); color: var(--accent-ink);
@@ -295,14 +300,17 @@ function handOrder(bank, ri) {
   const seq = cycle(c).concat(cycle(c + 1)), i = idx % L, far = i + Math.floor(L / 2);
   return [seq[i]].concat(seq.slice(far), seq.slice(i + 1, far));   // this day's card first; stand-ins from half a pool away
 }
-function buildDay(bank, uid) {
+// a player may cross out ONE of the small categories before the first round: no card to place comes from it today
+// (board cards still may). Saved in today.x; the hand card is then the next card of the no-repeat order instead.
+const SKIPPABLE = ["ספורט", "ספרות", "אמנות", "תרבות", "גאוגרפיה", "לידות"];
+function buildDay(bank, uid, skip) {
   WHO = uid && DAY >= PERSONAL_FROM ? "|" + uid : "";
   const used = new Set(), out = [];
   ROUNDS.forEach((R, ri) => {
     const r = rng(hash(DAY + "|" + ri + WHO));
     const cands = DAY >= ORDER_FROM ? handOrder(bank, ri) : shuffle(bank.filter(e => e.f <= R.fame), r);
     for (const h of cands) {
-      if (used.has(h.t)) continue;
+      if (used.has(h.t) || (skip && h.cat === skip)) continue;
       const near = bank.filter(e => e !== h && e.f <= (R.board || 9) && !used.has(e.t) && Math.abs(e.y - h.y) <= R.span && cmp(e, h) !== 0);
       const before = shuffle(near.filter(e => cmp(e, h) < 0), r), after = shuffle(near.filter(e => cmp(e, h) > 0), r);
       const pick = (list, n, chosen) => { const got = []; for (const e of list) { if (got.length === n) break; if (chosen.concat(got).every(c => cmp(c, e) !== 0)) got.push(e); } return got.length === n ? got : null; };
@@ -323,7 +331,7 @@ function buildDay(bank, uid) {
   // never sharing a date with a board card, and not used anywhere else today. Picked last, so the boards above stay the same.
   out.forEach((D, ri) => {
     const r = rng(hash(DAY + "|" + ri + "|swap" + WHO)), R = ROUNDS[ri];
-    D.alt = shuffle(bank.filter(e => e.f <= R.fame && !used.has(e.t) && Math.abs(e.y - D.hand.y) <= R.span && D.board.every(c => cmp(c, e) !== 0)), r)[0] || null;
+    D.alt = shuffle(bank.filter(e => e.f <= R.fame && !used.has(e.t) && !(skip && e.cat === skip) && Math.abs(e.y - D.hand.y) <= R.span && D.board.every(c => cmp(c, e) !== 0)), r)[0] || null;
     if (D.alt) used.add(D.alt.t);
   });
   return out;
@@ -395,6 +403,7 @@ const sBad = () => { tone([[220, .18], [165, .3]]); try { navigator.vibrate?.(12
 
 // ---------- drawing ----------
 let DAYS = [];        // the three rounds
+let BANK = null;      // the events the boards are built from (kept to rebuild them when a category is crossed out)
 let round = 0;        // the round on screen
 function evEl(e, cls = "") {
   const d = document.createElement("div");
@@ -473,6 +482,22 @@ function drawReady(i) {
   tip.textContent = i === 0 ? `בכל סבב: 5 אירועים עם תאריכים וקלף אחד לשבץ ביניהם. יש ${LIMIT} שניות, והשעון מתחיל בלחיצה` : "השעון מתחיל בלחיצה";
   const go = document.createElement("button"); go.type = "button"; go.className = "btn next"; go.textContent = `▶ מתחילים את ${R.name}`;
   go.onclick = () => { today.st[i] = Date.now(); save(S); drawRound(i); };
+  // before the first round only: cross out one small category (or none); after ▶ it stays for the whole day
+  if (i === 0 && !today.res.length && BANK) {
+    const sk = document.createElement("div"); sk.className = "skip";
+    sk.innerHTML = `<div class="lbl">לא מכירים תחום? סמנו X על אחד, ולא תקבלו היום קלף לשבץ ממנו (לא חובה):</div><div class="chips"></div>`;
+    SKIPPABLE.forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = c;
+      b.setAttribute("aria-pressed", String(today.x === c));
+      b.onclick = () => {
+        today.x = today.x === c ? "" : c; save(S);
+        DAYS = buildDay(BANK, O.me().uid, today.x);
+        drawReady(0);
+      };
+      sk.querySelector(".chips").appendChild(b);
+    });
+    dock.append(sk);
+  }
   dock.append(tip, go);
 }
 function drawDock() {
@@ -660,6 +685,7 @@ function openHelp() {
       <li>בכל סבב יש <b>5 אירועים עם תאריכים</b>, מסודרים מהמוקדם (למעלה) למאוחר (למטה), ולמטה <b>הקלף שלכם</b>: אירוע בלי תאריך.</li>
       <li>הקישו על <b>+</b> במקום שבו הקלף שלכם נכנס בציר: לפני כולם, בין שני אירועים או אחרי כולם.</li>
       <li>לא מכירים את הקלף? אפשר <b>להחליף קלף פעם אחת ביום</b> 🔄, באיזה סבב שתבחרו. השעון ממשיך לרוץ.</li>
+      <li>לפני הסבב הראשון אפשר לסמן <b>X על תחום אחד</b> (ספורט, ספרות, אמנות, תרבות, גאוגרפיה או לידות), ואז לא יגיע מהתחום הזה קלף לשבץ באותו יום. אירועים מהתחום עדיין יכולים להופיע על הציר, עם התאריך שלהם.</li>
       <li>יש <b>${LIMIT} שניות</b> לכל סבב. השעון מתחיל רק כשלוחצים ▶ מתחילים, ולא עוצר גם אם יוצאים מהדף.</li>
       <li>תשובה נכונה שווה <b>1, 2 או 3 נקודות</b>, לפי הסבב (כל סבב קשה יותר). אפשר לצבור עד ${MAX} נקודות ביום.</li>
       <li>אחרי שעניתם, הקישו על כל קלף כדי לקרוא את הסיפור שלו 📖</li>
@@ -1146,7 +1172,8 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   if (O.admin.isMe()) $("toMenu").hidden = false;   // the games menu is the site manager's only: players stay in the daily game
   useStore(O && O.me() ? O.me().uid : null);
   // the boards are built only now, once the nickname is known: from PERSONAL_FROM each nickname has boards of its own
-  DAYS = buildDay(bank, O.me().uid);
+  BANK = bank;
+  DAYS = buildDay(bank, O.me().uid, today.x);
   if (DAYS.length < ROUNDS.length) throw new Error("not enough events");
   if (O && O.me() && !PREVIEW) await syncDays();
   const next = today.res.length;
