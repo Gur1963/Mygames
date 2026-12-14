@@ -4,7 +4,7 @@
 // so Firebase itself checks the code. The page works without this module (no nickname, no table).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, writeBatch, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const CONFIG = {
   apiKey: "AIzaSyDmeL6QRYZ08zxnrEHWcqgmfjkn_ujU6-8",
@@ -95,7 +95,16 @@ const Online = {
     await savePin(String(pin).trim());
     return me;
   },
-  async logout() { await signOut(auth); me = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {} },
+  // leaving this device also stops its iPhone reminders for this nickname
+  async logout() { if (me) await deleteDoc(doc(db, "push", me.uid)).catch(() => {}); await signOut(auth); me = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {} },
+  // push/{uid}: where to send this nickname's iPhone reminders (home-screen web app only; tools/push-send.js reads it).
+  // One device per nickname: the last iPhone that turned reminders on gets them.
+  push: {
+    async save(sub) {
+      if (!me || !sub || !sub.endpoint || !sub.keys) return;
+      await setDoc(doc(db, "push", me.uid), { nick: me.nick, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, at: serverTimestamp() });
+    },
+  },
   // this nickname's result for a day, if it already played (on any device)
   async myDay(day) {
     if (!me) return null;
@@ -281,6 +290,7 @@ Online.admin = {
     const gm = await getDocs(query(collection(db, "gm"), where("uid", "==", uid))).catch(() => ({ docs: [] }));
     gm.docs.forEach(d => b.delete(d.ref));
     await b.commit();
+    await deleteDoc(doc(db, "push", uid)).catch(() => {});   // its iPhone reminders, if any
   },
 };
 

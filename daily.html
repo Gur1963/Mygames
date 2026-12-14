@@ -7,6 +7,11 @@
      the app keeps the whole page inside the free area (Capacitor SystemBars checks this tag when the page shows) -->
 <script>if (window.Capacitor || window.androidBridge) document.querySelector('meta[name="viewport"]').content = "width=device-width,initial-scale=1";</script>
 <title>ציר היום</title>
+<!-- iPhone: "הוספה למסך הבית" makes the game an app icon (no install file); from there it can get push reminders (sw.js) -->
+<link rel="manifest" href="daily.webmanifest">
+<link rel="apple-touch-icon" href="icons/daily-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ציר היום">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <style>
@@ -182,6 +187,11 @@ body.done .ev .cat::after { content: " · 📖"; }
 .gcard .gm { color: var(--muted); font-size: 14px; }
 .gcard .row2 { justify-content: flex-start; }
 .btn.sm { font-size: 15px; padding: 6px 12px; }
+/* iPhone only: the offer to add the game to the home screen / to turn the reminders on */
+.pushbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 12px; background: var(--panel); font: 600 16px var(--body); line-height: 1.5; }
+.pushbar[hidden] { display: none; }
+.pushbar span { flex: 1 1 200px; }
+.pushbar .x { border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; padding: 0 4px; }
 .mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
 .sheet .ok { color: var(--good); font: 700 15px var(--display); }
@@ -212,6 +222,7 @@ body.done .ev .cat::after { content: " · 📖"; }
     <h1>📅 ציר היום <small id="today"></small></h1>
     <div class="side"><button class="snd" id="snd" type="button" aria-label="צליל"></button><button class="snd" id="grp" type="button" aria-label="קבוצות" title="הקבוצות שלי" hidden>👥</button><button class="howbtn" id="help" type="button" title="איך משחקים">❓ איך משחקים</button><button class="snd" id="gear" type="button" aria-label="הגדרות" title="הגדרות" hidden>⚙️</button><button class="who" id="who" type="button" hidden></button><a class="back" id="toMenu" href="index.html" target="_top" hidden>← לתפריט</a></div>
   </div>
+  <div class="pushbar" id="pushbar" hidden><span id="pushTxt"></span><button class="btn sm" id="pushOn" type="button" hidden></button><button class="x" id="pushX" type="button" aria-label="סגירה">×</button></div>
   <p class="err" id="err" hidden></p>
   <div class="rounds" id="rounds"></div>
   <p class="msg" id="msg"></p>
@@ -1155,6 +1166,51 @@ async function setReminders(playedToday) {
   } catch (e) { console.warn("reminders", e); }
 }
 
+// ---------- iPhone reminders (the game on the home screen; the Android app has its own above and never gets here) ----------
+// Sent at 12:00 and 16:00 by .github/workflows/daily-push.yml (tools/push-send.js), only on days not played yet.
+// In Safari the bar explains how to add the game to the home screen; from the home-screen icon it offers the reminders.
+const PUSH_KEY = "BO55eaeoMjdl0Bjc3IoYBfAhkv1-GXch_TTd-d4CoYNiOz6hGGcqB7qDYhf7_W12h6bZCmaNJ9T9z8S_JNcChJo";   // VAPID public key, same as in tools/push-send.js
+const PUSH_HIDE = "tl-daily-push-hide";
+function setupPush() {
+  if (PREVIEW || window.Capacitor || window.androidBridge || !O || !O.me()) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  const home = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const mode = home ? "on" : "add";
+  let closed = false; try { closed = localStorage.getItem(PUSH_HIDE) === mode; } catch (e) {}
+  const bar = $("pushbar"), txt = $("pushTxt"), btn = $("pushOn");
+  $("pushX").onclick = () => { bar.hidden = true; try { localStorage.setItem(PUSH_HIDE, mode); } catch (e) {} };
+  if (!home) {
+    if (closed) return;
+    txt.textContent = "📲 רוצים את המשחק כאפליקציה, עם תזכורת ב-12:00 וב-16:00? לחצו למטה על כפתור השיתוף (ריבוע עם חץ ⬆️), ואז \"הוספה למסך הבית\".";
+    bar.hidden = false; return;
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;   // iOS older than 16.4
+  const subscribe = async () => {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const b = atob(PUSH_KEY.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - PUSH_KEY.length % 4) % 4));
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, c => c.charCodeAt(0)) });
+    }
+    await O.push.save(sub.toJSON());
+  };
+  // already on: make sure the server has this phone's current address (it can change)
+  if (Notification.permission === "granted") { subscribe().catch(e => console.warn("push", e)); return; }
+  if (Notification.permission === "denied" || closed) return;
+  txt.textContent = "🔔 לקבל תזכורת ב-12:00 וב-16:00, רק בימים שעוד לא שיחקתם?";
+  btn.textContent = "כן, להפעיל"; btn.hidden = false; bar.hidden = false;
+  btn.onclick = async () => {
+    const p = await Notification.requestPermission();   // must come first in the tap, or the iPhone won't ask
+    btn.hidden = true;
+    if (p !== "granted") { txt.textContent = "בלי אישור אין תזכורות. אפשר להפעיל אחר כך בהגדרות של האייפון ← התראות ← ציר היום."; return; }
+    txt.textContent = "רגע…";
+    try { await subscribe(); txt.textContent = "✅ התזכורות הופעלו: 12:00 ו-16:00"; setTimeout(() => { bar.hidden = true; }, 4000); }
+    catch (e) { console.warn("push", e); txt.textContent = "לא הצלחתי להפעיל את התזכורות. נסו שוב מאוחר יותר."; }
+  };
+}
+
 // ---------- start ----------
 $("today").textContent = dayLabel(DAY) + (PREVIEW ? " (תצוגה)" : "");
 fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(async d => {
@@ -1179,6 +1235,7 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
   const next = today.res.length;
   if (next >= ROUNDS.length) finish();
   else { drawRound(next); setReminders(false); }
+  setupPush();
   if (!PREVIEW) {
     $("grp").onclick = openGroups;
     await loadGroups();
@@ -1188,6 +1245,6 @@ fetch("questions/events.json", { cache: "no-cache" }).then(r => r.json()).then(a
 }).catch(() => { $("err").hidden = false; $("err").textContent = "לא הצלחתי לטעון את האירועים. נסו לרענן את הדף."; });
 </script>
 <!-- ?v=: raise it whenever daily-online.js changes, so a browser never pairs this page with an old cached copy (GitHub Pages: 10 min) -->
-<script type="module" src="daily-online.js?v=4"></script>
+<script type="module" src="daily-online.js?v=5"></script>
 </body>
 </html>

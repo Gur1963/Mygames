@@ -124,6 +124,21 @@ service cloud.firestore {
       allow delete: if isAdmin() && uid != request.auth.uid;
     }
 
+    // push/{uid}: where to send this nickname's iPhone reminders (home-screen web app). Anyone may read it: tools/push-send.js
+    // (GitHub Actions) reads it with no account, and the address is useless without the VAPID private key, a GitHub secret.
+    match /push/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['nick', 'endpoint', 'p256dh', 'auth', 'at'])
+        && request.resource.data.nick == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.nick
+        && request.resource.data.endpoint is string && request.resource.data.endpoint.size() <= 1000
+        && request.resource.data.endpoint.matches('^https://[A-Za-z0-9.-]+/.*')
+        && request.resource.data.p256dh is string && request.resource.data.p256dh.size() <= 200
+        && request.resource.data.auth is string && request.resource.data.auth.size() <= 100
+        && request.resource.data.at == request.time;
+      allow delete: if request.auth != null && (uid == request.auth.uid || isAdmin());
+    }
+
     // scores/{day}_{uid}: one result per nickname per day, sent on that day (Israel time) only
     match /scores/{id} {
       allow read: if true;
