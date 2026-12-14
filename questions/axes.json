@@ -671,6 +671,12 @@
           "src": "https://www.populationpyramid.net/russian-federation/2025/"
         },
         {
+          "t": "מקסיקו",
+          "v": 131000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
+        },
+        {
           "t": "יפן",
           "v": 123000000,
           "note": "2025, בערך",
@@ -683,10 +689,40 @@
           "src": "https://www.worldeconomics.com/Demographics/Population/Egypt.aspx"
         },
         {
+          "t": "הפיליפינים",
+          "v": 116000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
+        },
+        {
+          "t": "וייטנאם",
+          "v": 101000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
+        },
+        {
+          "t": "איראן",
+          "v": 92000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
+        },
+        {
+          "t": "טורקיה",
+          "v": 87500000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
+        },
+        {
           "t": "גרמניה",
           "v": 84000000,
           "note": "2025, בערך",
           "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "תאילנד",
+          "v": 71600000,
+          "note": "בערך",
+          "src": "https://www.worldometers.info/world-population/population-by-country/"
         },
         {
           "t": "בריטניה",
@@ -695,10 +731,166 @@
           "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
         },
         {
+          "t": "צרפת",
+          "v": 66500000,
+          "note": "2025, הערכת האו\"ם (עם השטחים שמעבר לים: כ-69 מיליון)",
+          "src": "https://www.worldeconomics.com/Demographics/Population/France.aspx"
+        },
+        {
+          "t": "איטליה",
+          "v": 59100000,
+          "note": "2025, בערך",
+          "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "דרום קוריאה",
+          "v": 51600000,
+          "note": "2025, בערך",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "ספרד",
+          "v": 49000000,
+          "note": "בערך (המקורות: 47.8–49.6 מיליון)",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "ארגנטינה",
+          "v": 45800000,
+          "note": "2025, בערך",
+          "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "קנדה",
+          "v": 41650000,
+          "note": "סוף 2025",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "טוקיו רבתי",
+          "v": 37000000,
+          "note": "המטרופולין, העיר המאוכלסת בעולם",
+          "src": "https://www.archdaily.com/1092474/the-worlds-largest-cities-in-2026-by-population"
+        },
+        {
+          "t": "אוסטרליה",
+          "v": 27000000,
+          "note": "2025, בערך",
+          "src": "https://www.macrotrends.net/"
+        },
+        {
+          "t": "הולנד",
+          "v": 18040000,
+          "note": "סוף 2025",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "איסטנבול",
+          "v": 15700000,
+          "note": "בערך",
+          "src": "https://www.archdaily.com/1092474/the-worlds-largest-cities-in-2026-by-population"
+        },
+        {
+          "t": "מוסקבה",
+          "v": 13000000,
+          "note": "בערך",
+          "src": "https://www.archdaily.com/1092474/the-worlds-largest-cities-in-2026-by-population"
+        },
+        {
+          "t": "ירדן",
+          "v": 11520000,
+          "note": "2025, בערך",
+          "src": "https://www.populationpyramid.net/jordan/2025/"
+        },
+        {
+          "t": "שוודיה",
+          "v": 10590000,
+          "note": "סוף 2025",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "יוון",
+          "v": 10410000,
+          "note": "סוף 2025",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
           "t": "ישראל",
           "v": 10178000,
           "note": "סוף 2025 (הלמ\"ס)",
           "src": "https://www.timesofisrael.com/liveblog_entry/more-than-69000-israelis-left-israel-in-2025-as-population-reached-10-18-million/"
+        },
+        {
+          "t": "שווייץ",
+          "v": 9050000,
+          "note": "סוף 2025",
+          "src": "https://tradingeconomics.com/country-list/population"
+        },
+        {
+          "t": "לונדון רבתי",
+          "v": 8945000,
+          "note": "2023 (משרד הסטטיסטיקה הבריטי)",
+          "src": "https://data.london.gov.uk/dataset/londons-population"
+        },
+        {
+          "t": "ניו יורק",
+          "v": 8597000,
+          "note": "העיר, 2024 (הלשכה האמריקאית למפקד)",
+          "src": "https://www.nyc.gov/site/planning/planning-level/nyc-population/nyc-population-current-estimates.page"
+        },
+        {
+          "t": "לבנון",
+          "v": 5900000,
+          "note": "2025, הערכה (מפקד אחרון: 1943)",
+          "src": "https://georank.org/population/lebanon/malta"
+        },
+        {
+          "t": "אירלנד",
+          "v": 5470000,
+          "note": "2025, בערך",
+          "src": "https://georank.org/population/ireland/jordan"
+        },
+        {
+          "t": "ניו זילנד",
+          "v": 5340000,
+          "note": "2024",
+          "src": "https://www.destatis.de/EN/Themes/Countries-Regions/International-Statistics/Data-Topic/Tables/BasicData_Population.html"
+        },
+        {
+          "t": "ברלין",
+          "v": 3900000,
+          "note": "סוף 2024",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_cities_by_population_within_city_limits"
+        },
+        {
+          "t": "לוס אנג'לס",
+          "v": 3850000,
+          "note": "העיר, בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_with_over_one_million_inhabitants"
+        },
+        {
+          "t": "מדריד",
+          "v": 3420000,
+          "note": "2024",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_cities_by_population_within_city_limits"
+        },
+        {
+          "t": "שיקגו",
+          "v": 2750000,
+          "note": "העיר, בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_with_over_one_million_inhabitants"
+        },
+        {
+          "t": "רומא",
+          "v": 2750000,
+          "note": "2024",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_cities_by_population_within_city_limits"
+        },
+        {
+          "t": "פריז",
+          "v": 2100000,
+          "note": "העיר עצמה, 2023",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_the_European_Union_by_population_within_city_limits"
         },
         {
           "t": "קפריסין",
@@ -713,6 +905,18 @@
           "src": "https://en.globes.co.il/en/article-jerusalem-population-exceeds-1m-1001480381"
         },
         {
+          "t": "לוקסמבורג",
+          "v": 678000,
+          "note": "2024",
+          "src": "https://www.destatis.de/EN/Themes/Countries-Regions/International-Statistics/Data-Topic/Tables/BasicData_Population.html"
+        },
+        {
+          "t": "מלטה",
+          "v": 574000,
+          "note": "2024",
+          "src": "https://www.destatis.de/EN/Themes/Countries-Regions/International-Statistics/Data-Topic/Tables/BasicData_Population.html"
+        },
+        {
           "t": "תל אביב-יפו",
           "v": 468700,
           "note": "סוף 2024",
@@ -725,16 +929,82 @@
           "src": "https://www.tel-aviv.gov.il/Transparency/DocLib13/"
         },
         {
+          "t": "ראשון לציון",
+          "v": 260000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
+          "t": "פתח תקווה",
+          "v": 255000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
+          "t": "נתניה",
+          "v": 228000,
+          "note": "בערך",
+          "src": "https://srv1.worldometers.info/demographics/israel-demographics"
+        },
+        {
+          "t": "אשדוד",
+          "v": 227000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
+          "t": "באר שבע",
+          "v": 223000,
+          "note": "2024, בערך",
+          "src": "https://snl.no/Beer_Sheva"
+        },
+        {
+          "t": "בני ברק",
+          "v": 214000,
+          "note": "בערך",
+          "src": "https://srv1.worldometers.info/demographics/israel-demographics"
+        },
+        {
+          "t": "רמת גן",
+          "v": 172000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
+          "t": "נצרת",
+          "v": 77000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
           "t": "אילת",
           "v": 56000,
           "note": "2024, בערך",
           "src": "https://en.wikipedia.org/wiki/Eilat"
         },
         {
+          "t": "טבריה",
+          "v": 50000,
+          "note": "בערך (המקורות: 48–56 אלף)",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
+          "t": "צפת",
+          "v": 39000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
+        },
+        {
           "t": "מונקו",
           "v": 38341,
           "note": "2025",
           "src": "https://www.worldatlas.com/geography/the-10-least-populated-countries-in-europe-2026.html"
+        },
+        {
+          "t": "קריית שמונה",
+          "v": 24000,
+          "note": "בערך (22–26 אלף)",
+          "src": "https://en.wikipedia.org/wiki/List_of_cities_in_Israel"
         },
         {
           "t": "קריית הוותיקן",
@@ -931,10 +1201,106 @@
           "src": "https://www.livescience.com/fastest-flying-animal"
         },
         {
+          "t": "עיט זהוב בצלילה",
+          "v": 240,
+          "note": "240–320",
+          "src": "https://en.wikipedia.org/wiki/Golden_eagle"
+        },
+        {
+          "t": "סיס (ציפור)",
+          "v": 111,
+          "note": "במעוף, נמדד",
+          "src": "https://www.livescience.com/5615-fast-sprinters.html"
+        },
+        {
           "t": "ברדלס",
           "v": 100,
           "note": "בערך (96–112)",
           "src": "https://www.livescience.com/5615-fast-sprinters.html"
+        },
+        {
+          "t": "פרונגהורן (אנטילופה אמריקאית)",
+          "v": 88,
+          "note": "בריצה קצרה (המקורות: 80–98)",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "ספרינגבוק",
+          "v": 88,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "אריה",
+          "v": 80,
+          "note": "בזינוק קצר (יש מקורות: 60–72)",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "כלב גרייהאונד",
+          "v": 72,
+          "note": "",
+          "src": "https://www.dogster.com/lifestyle/how-fast-can-greyhounds-run"
+        },
+        {
+          "t": "סוס מרוץ, השיא",
+          "v": 70.76,
+          "note": "וינינג ברו, 2008",
+          "src": "https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-race-horse"
+        },
+        {
+          "t": "ארנבת אירופית",
+          "v": 70,
+          "note": "למרחק קצר",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "יען",
+          "v": 70,
+          "note": "",
+          "src": "https://marathonhandbook.com/how-fast-can-a-cheetah-run/"
+        },
+        {
+          "t": "זברה",
+          "v": 64,
+          "note": "בערך (56–70)",
+          "src": "https://marathonhandbook.com/how-fast-can-a-cheetah-run/"
+        },
+        {
+          "t": "דולפין מצוי",
+          "v": 60,
+          "note": "בערך",
+          "src": "https://www.worldatlas.com/articles/the-slowest-animals-in-the-world.html"
+        },
+        {
+          "t": "קנגורו אדום",
+          "v": 56,
+          "note": "המהירות שנמדדה לאורך זמן (בקפיצות קצרות עד 70)",
+          "src": "https://www.guinnessworldrecords.es/world-records/70443-fastest-kangaroo"
+        },
+        {
+          "t": "ג'ירפה",
+          "v": 55,
+          "note": "בערך (50–60)",
+          "src": "https://marathonhandbook.com/how-fast-can-a-cheetah-run/"
+        },
+        {
+          "t": "כריש מאקו",
+          "v": 50,
+          "note": "נמדד באופן אמין",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "דוב גריזלי",
+          "v": 48,
+          "note": "המהירות הגבוהה שנמדדה באופן אמין",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "חתול בית",
+          "v": 48,
+          "note": "בשיא",
+          "src": "https://cats.com/how-fast-can-a-cat-run"
         },
         {
           "t": "יוסיין בולט בשיא",
@@ -943,10 +1309,40 @@
           "src": "https://www.livescience.com/5615-fast-sprinters.html"
         },
         {
+          "t": "פיל אפריקאי",
+          "v": 40,
+          "note": "בזינוק קצר",
+          "src": "https://en.wikipedia.org/wiki/Fastest_animals"
+        },
+        {
+          "t": "פינגווין ג'נטו",
+          "v": 35,
+          "note": "בשחייה",
+          "src": "https://kids.nationalgeographic.com/nature/article/animal-records"
+        },
+        {
+          "t": "היפופוטם",
+          "v": 30,
+          "note": "בריצה",
+          "src": "https://www.worldatlas.com/animals/the-fastest-animals-in-the-world.html"
+        },
+        {
           "t": "שיא העולם במרתון",
           "v": 21,
           "note": "ממוצע בריצה של קלווין קיפטום, 2:00:35 (2023)",
           "src": "https://worldathletics.org/news/press-releases/ratified-world-marathon-record-kelvin-kiptum"
+        },
+        {
+          "t": "צב ענק",
+          "v": 0.26,
+          "note": "בהליכה",
+          "src": "https://a-z-animals.com/animals/lists/slowest-animals"
+        },
+        {
+          "t": "עצלן תלת-אצבעי",
+          "v": 0.15,
+          "note": "על הקרקע (0.1–0.16)",
+          "src": "https://www.guinnessworldrecords.com/world-records/70459-slowest-mammal"
         },
         {
           "t": "שבלול גינה",
