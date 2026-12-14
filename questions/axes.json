@@ -1,0 +1,45 @@
+{
+  "about": "Round 4 (bonus) of the daily game, NOT used by the game yet. Each axis: cards with a value; play = place one card on a board of 5 sorted cards. Every value checked by web search (src); t = card title, v = value in the axis unit, note = what exactly is measured.",
+  "axes": [
+    {
+      "id": "height",
+      "name": "גובה",
+      "unit": "מטר",
+      "items": [
+        { "t": "הר האוורסט", "v": 8849, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth" },
+        { "t": "K2", "v": 8611, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth" },
+        { "t": "אקונקגואה", "v": 6961, "note": "מעל פני הים, ההר הגבוה באמריקה (המדידות נעות בין 6,960 ל-6,962)", "src": "https://en.wikipedia.org/wiki/Aconcagua" },
+        { "t": "דנאלי", "v": 6190, "note": "מעל פני הים, ההר הגבוה בצפון אמריקה", "src": "https://en.wikipedia.org/wiki/Denali" },
+        { "t": "הר קילימנג'רו", "v": 5895, "note": "מעל פני הים, ההר הגבוה באפריקה", "src": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro" },
+        { "t": "מון בלאן", "v": 4806, "note": "מעל פני הים; משתנה בכמה מטרים לפי כיפת השלג (4,805.59 ב-2023)", "src": "https://www.euronews.com/2023/10/05/mont-blanc-the-highest-peak-in-western-europe-is-shrinking" },
+        { "t": "המטרהורן", "v": 4478, "note": "מעל פני הים (מדידת GPS מ-1999)", "src": "https://en.wikipedia.org/wiki/Matterhorn" },
+        { "t": "הר פוג'י", "v": 3776, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/Mount_Fuji" },
+        { "t": "הר האולימפוס", "v": 2918, "note": "מעל פני הים, פסגת מיטיקאס, ההר הגבוה ביוון", "src": "https://www.nationalgeographic.com/travel/parks/olympus-greece/" },
+        { "t": "החרמון", "v": 2814, "note": "מעל פני הים, הפסגה הגבוהה", "src": "https://en.wikipedia.org/wiki/Mount_Hermon" },
+        { "t": "הר מירון", "v": 1204, "note": "מעל פני הים, ההר הגבוה בתחומי הקו הירוק", "src": "https://en.wikipedia.org/wiki/Mount_Meron" },
+        { "t": "מפל אנחל", "v": 979, "note": "גובה המפל כולו, המפל הגבוה בעולם (ונצואלה)", "src": "https://en.wikipedia.org/wiki/Angel_Falls" },
+        { "t": "בורג' ח'ליפה", "v": 828, "note": "הבניין הגבוה בעולם (דובאי)", "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings" },
+        { "t": "מגדל שנגחאי", "v": 632, "note": "גובה הבניין", "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings" },
+        { "t": "מגדל CN בטורונטו", "v": 553, "note": "כולל האנטנה", "src": "https://en.wikipedia.org/wiki/CN_Tower" },
+        { "t": "וואן וורלד טרייד סנטר", "v": 541, "note": "כולל הצריח (1,776 רגל, כמו שנת הכרזת העצמאות האמריקאית)", "src": "https://en.wikipedia.org/wiki/One_World_Trade_Center" },
+        { "t": "טאייפיי 101", "v": 508, "note": "גובה הבניין", "src": "https://en.wikipedia.org/wiki/Taipei_101" },
+        { "t": "מגדלי פטרונס", "v": 452, "note": "גובה כל אחד מהמגדלים (קואלה לומפור)", "src": "https://en.wikipedia.org/wiki/Petronas_Towers" },
+        { "t": "האמפייר סטייט בילדינג", "v": 443, "note": "כולל האנטנה (הגג: 381)", "src": "https://en.wikipedia.org/wiki/Empire_State_Building" },
+        { "t": "מגדל אייפל", "v": 330, "note": "כולל האנטנות שנוספו (בלעדיהן: 312)", "src": "https://www.toureiffel.paris/en/the-monument/key-figures" },
+        { "t": "מגדל עזריאלי שרונה", "v": 238, "note": "תל אביב", "src": "https://en.wikipedia.org/wiki/Azrieli_Sarona_Tower" },
+        { "t": "מגדלי גשר הגולדן גייט", "v": 227, "note": "גובה המגדלים מעל המים", "src": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/" },
+        { "t": "המגדל העגול בעזריאלי", "v": 187, "note": "תל אביב", "src": "https://en.wikipedia.org/wiki/Azrieli_Center" },
+        { "t": "הספייס נידל בסיאטל", "v": 184, "note": "עד קצה הצריח", "src": "https://en.wikipedia.org/wiki/Space_Needle" },
+        { "t": "פסל האחדות בהודו", "v": 182, "note": "הפסל בלבד, בלי הבסיס; הפסל הגבוה בעולם", "src": "https://en.wikipedia.org/wiki/Statue_of_Unity" },
+        { "t": "מגדל שלום מאיר", "v": 142, "note": "תל אביב, גורד השחקים הראשון בישראל (1965)", "src": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower" },
+        { "t": "הפירמידה הגדולה בגיזה", "v": 139, "note": "הגובה היום (138.5); במקור היה 146.6", "src": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza" },
+        { "t": "היפריון, העץ הגבוה בעולם", "v": 116, "note": "עץ סקויה בקליפורניה", "src": "https://science.howstuffworks.com/life/botany/tallest-tree-in-world.htm" },
+        { "t": "מפלי ויקטוריה", "v": 108, "note": "הגובה הגדול ביותר של המפל", "src": "https://en.wikipedia.org/wiki/Victoria_Falls" },
+        { "t": "ביג בן (מגדל אליזבת)", "v": 96, "note": "לונדון", "src": "https://en.wikipedia.org/wiki/Big_Ben" },
+        { "t": "פסל החירות", "v": 93, "note": "מהקרקע ועד קצה הלפיד, כולל הכן (הפסל לבדו: 46)", "src": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm" },
+        { "t": "מגדל פיזה", "v": 56, "note": "בצד הגבוה 56.67, בצד הנמוך 55.86", "src": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa" },
+        { "t": "פסל ישו הגואל בריו", "v": 38, "note": "כולל הכן (הפסל לבדו: 30)", "src": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)" }
+      ]
+    }
+  ]
+}
