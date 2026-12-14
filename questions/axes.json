@@ -1,44 +1,1202 @@
 {
-  "about": "Round 4 (bonus) of the daily game, NOT used by the game yet. Each axis: cards with a value; play = place one card on a board of 5 sorted cards. Every value checked by web search (src); t = card title, v = value in the axis unit, note = what exactly is measured.",
+  "about": "Round 4 (bonus) of the daily game, NOT used by the game yet. Each axis: cards with a value in the axis unit; play = place one card on a board of 5 sorted cards. Every value checked by web search (src); t = card title, v = value, note = what exactly is measured / how sure.",
   "axes": [
     {
       "id": "height",
       "name": "גובה",
       "unit": "מטר",
       "items": [
-        { "t": "הר האוורסט", "v": 8849, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth" },
-        { "t": "K2", "v": 8611, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth" },
-        { "t": "אקונקגואה", "v": 6961, "note": "מעל פני הים, ההר הגבוה באמריקה (המדידות נעות בין 6,960 ל-6,962)", "src": "https://en.wikipedia.org/wiki/Aconcagua" },
-        { "t": "דנאלי", "v": 6190, "note": "מעל פני הים, ההר הגבוה בצפון אמריקה", "src": "https://en.wikipedia.org/wiki/Denali" },
-        { "t": "הר קילימנג'רו", "v": 5895, "note": "מעל פני הים, ההר הגבוה באפריקה", "src": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro" },
-        { "t": "מון בלאן", "v": 4806, "note": "מעל פני הים; משתנה בכמה מטרים לפי כיפת השלג (4,805.59 ב-2023)", "src": "https://www.euronews.com/2023/10/05/mont-blanc-the-highest-peak-in-western-europe-is-shrinking" },
-        { "t": "המטרהורן", "v": 4478, "note": "מעל פני הים (מדידת GPS מ-1999)", "src": "https://en.wikipedia.org/wiki/Matterhorn" },
-        { "t": "הר פוג'י", "v": 3776, "note": "מעל פני הים", "src": "https://en.wikipedia.org/wiki/Mount_Fuji" },
-        { "t": "הר האולימפוס", "v": 2918, "note": "מעל פני הים, פסגת מיטיקאס, ההר הגבוה ביוון", "src": "https://www.nationalgeographic.com/travel/parks/olympus-greece/" },
-        { "t": "החרמון", "v": 2814, "note": "מעל פני הים, הפסגה הגבוהה", "src": "https://en.wikipedia.org/wiki/Mount_Hermon" },
-        { "t": "הר מירון", "v": 1204, "note": "מעל פני הים, ההר הגבוה בתחומי הקו הירוק", "src": "https://en.wikipedia.org/wiki/Mount_Meron" },
-        { "t": "מפל אנחל", "v": 979, "note": "גובה המפל כולו, המפל הגבוה בעולם (ונצואלה)", "src": "https://en.wikipedia.org/wiki/Angel_Falls" },
-        { "t": "בורג' ח'ליפה", "v": 828, "note": "הבניין הגבוה בעולם (דובאי)", "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings" },
-        { "t": "מגדל שנגחאי", "v": 632, "note": "גובה הבניין", "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings" },
-        { "t": "מגדל CN בטורונטו", "v": 553, "note": "כולל האנטנה", "src": "https://en.wikipedia.org/wiki/CN_Tower" },
-        { "t": "וואן וורלד טרייד סנטר", "v": 541, "note": "כולל הצריח (1,776 רגל, כמו שנת הכרזת העצמאות האמריקאית)", "src": "https://en.wikipedia.org/wiki/One_World_Trade_Center" },
-        { "t": "טאייפיי 101", "v": 508, "note": "גובה הבניין", "src": "https://en.wikipedia.org/wiki/Taipei_101" },
-        { "t": "מגדלי פטרונס", "v": 452, "note": "גובה כל אחד מהמגדלים (קואלה לומפור)", "src": "https://en.wikipedia.org/wiki/Petronas_Towers" },
-        { "t": "האמפייר סטייט בילדינג", "v": 443, "note": "כולל האנטנה (הגג: 381)", "src": "https://en.wikipedia.org/wiki/Empire_State_Building" },
-        { "t": "מגדל אייפל", "v": 330, "note": "כולל האנטנות שנוספו (בלעדיהן: 312)", "src": "https://www.toureiffel.paris/en/the-monument/key-figures" },
-        { "t": "מגדל עזריאלי שרונה", "v": 238, "note": "תל אביב", "src": "https://en.wikipedia.org/wiki/Azrieli_Sarona_Tower" },
-        { "t": "מגדלי גשר הגולדן גייט", "v": 227, "note": "גובה המגדלים מעל המים", "src": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/" },
-        { "t": "המגדל העגול בעזריאלי", "v": 187, "note": "תל אביב", "src": "https://en.wikipedia.org/wiki/Azrieli_Center" },
-        { "t": "הספייס נידל בסיאטל", "v": 184, "note": "עד קצה הצריח", "src": "https://en.wikipedia.org/wiki/Space_Needle" },
-        { "t": "פסל האחדות בהודו", "v": 182, "note": "הפסל בלבד, בלי הבסיס; הפסל הגבוה בעולם", "src": "https://en.wikipedia.org/wiki/Statue_of_Unity" },
-        { "t": "מגדל שלום מאיר", "v": 142, "note": "תל אביב, גורד השחקים הראשון בישראל (1965)", "src": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower" },
-        { "t": "הפירמידה הגדולה בגיזה", "v": 139, "note": "הגובה היום (138.5); במקור היה 146.6", "src": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza" },
-        { "t": "היפריון, העץ הגבוה בעולם", "v": 116, "note": "עץ סקויה בקליפורניה", "src": "https://science.howstuffworks.com/life/botany/tallest-tree-in-world.htm" },
-        { "t": "מפלי ויקטוריה", "v": 108, "note": "הגובה הגדול ביותר של המפל", "src": "https://en.wikipedia.org/wiki/Victoria_Falls" },
-        { "t": "ביג בן (מגדל אליזבת)", "v": 96, "note": "לונדון", "src": "https://en.wikipedia.org/wiki/Big_Ben" },
-        { "t": "פסל החירות", "v": 93, "note": "מהקרקע ועד קצה הלפיד, כולל הכן (הפסל לבדו: 46)", "src": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm" },
-        { "t": "מגדל פיזה", "v": 56, "note": "בצד הגבוה 56.67, בצד הנמוך 55.86", "src": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa" },
-        { "t": "פסל ישו הגואל בריו", "v": 38, "note": "כולל הכן (הפסל לבדו: 30)", "src": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)" }
+        {
+          "t": "הר האוורסט",
+          "v": 8849,
+          "note": "מעל פני הים",
+          "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth"
+        },
+        {
+          "t": "K2",
+          "v": 8611,
+          "note": "מעל פני הים",
+          "src": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth"
+        },
+        {
+          "t": "אקונקגואה",
+          "v": 6961,
+          "note": "מעל פני הים, ההר הגבוה באמריקה (המדידות נעות בין 6,960 ל-6,962)",
+          "src": "https://en.wikipedia.org/wiki/Aconcagua"
+        },
+        {
+          "t": "דנאלי",
+          "v": 6190,
+          "note": "מעל פני הים, ההר הגבוה בצפון אמריקה",
+          "src": "https://en.wikipedia.org/wiki/Denali"
+        },
+        {
+          "t": "הר קילימנג'רו",
+          "v": 5895,
+          "note": "מעל פני הים, ההר הגבוה באפריקה",
+          "src": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro"
+        },
+        {
+          "t": "מון בלאן",
+          "v": 4806,
+          "note": "מעל פני הים; משתנה בכמה מטרים לפי כיפת השלג (4,805.59 ב-2023)",
+          "src": "https://www.euronews.com/2023/10/05/mont-blanc-the-highest-peak-in-western-europe-is-shrinking"
+        },
+        {
+          "t": "המטרהורן",
+          "v": 4478,
+          "note": "מעל פני הים (מדידת GPS מ-1999)",
+          "src": "https://en.wikipedia.org/wiki/Matterhorn"
+        },
+        {
+          "t": "הר פוג'י",
+          "v": 3776,
+          "note": "מעל פני הים",
+          "src": "https://en.wikipedia.org/wiki/Mount_Fuji"
+        },
+        {
+          "t": "הר האולימפוס",
+          "v": 2918,
+          "note": "מעל פני הים, פסגת מיטיקאס, ההר הגבוה ביוון",
+          "src": "https://www.nationalgeographic.com/travel/parks/olympus-greece/"
+        },
+        {
+          "t": "החרמון",
+          "v": 2814,
+          "note": "מעל פני הים, הפסגה הגבוהה",
+          "src": "https://en.wikipedia.org/wiki/Mount_Hermon"
+        },
+        {
+          "t": "הר מירון",
+          "v": 1204,
+          "note": "מעל פני הים, ההר הגבוה בתחומי הקו הירוק",
+          "src": "https://en.wikipedia.org/wiki/Mount_Meron"
+        },
+        {
+          "t": "מפל אנחל",
+          "v": 979,
+          "note": "גובה המפל כולו, המפל הגבוה בעולם (ונצואלה)",
+          "src": "https://en.wikipedia.org/wiki/Angel_Falls"
+        },
+        {
+          "t": "בורג' ח'ליפה",
+          "v": 828,
+          "note": "הבניין הגבוה בעולם (דובאי)",
+          "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+        },
+        {
+          "t": "מגדל שנגחאי",
+          "v": 632,
+          "note": "גובה הבניין",
+          "src": "https://en.wikipedia.org/wiki/List_of_tallest_buildings"
+        },
+        {
+          "t": "מגדל CN בטורונטו",
+          "v": 553,
+          "note": "כולל האנטנה",
+          "src": "https://en.wikipedia.org/wiki/CN_Tower"
+        },
+        {
+          "t": "וואן וורלד טרייד סנטר",
+          "v": 541,
+          "note": "כולל הצריח (1,776 רגל, כמו שנת הכרזת העצמאות האמריקאית)",
+          "src": "https://en.wikipedia.org/wiki/One_World_Trade_Center"
+        },
+        {
+          "t": "טאייפיי 101",
+          "v": 508,
+          "note": "גובה הבניין",
+          "src": "https://en.wikipedia.org/wiki/Taipei_101"
+        },
+        {
+          "t": "מגדלי פטרונס",
+          "v": 452,
+          "note": "גובה כל אחד מהמגדלים (קואלה לומפור)",
+          "src": "https://en.wikipedia.org/wiki/Petronas_Towers"
+        },
+        {
+          "t": "האמפייר סטייט בילדינג",
+          "v": 443,
+          "note": "כולל האנטנה (הגג: 381)",
+          "src": "https://en.wikipedia.org/wiki/Empire_State_Building"
+        },
+        {
+          "t": "מגדל אייפל",
+          "v": 330,
+          "note": "כולל האנטנות שנוספו (בלעדיהן: 312)",
+          "src": "https://www.toureiffel.paris/en/the-monument/key-figures"
+        },
+        {
+          "t": "מגדל עזריאלי שרונה",
+          "v": 238,
+          "note": "תל אביב",
+          "src": "https://en.wikipedia.org/wiki/Azrieli_Sarona_Tower"
+        },
+        {
+          "t": "מגדלי גשר הגולדן גייט",
+          "v": 227,
+          "note": "גובה המגדלים מעל המים",
+          "src": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/"
+        },
+        {
+          "t": "המגדל העגול בעזריאלי",
+          "v": 187,
+          "note": "תל אביב",
+          "src": "https://en.wikipedia.org/wiki/Azrieli_Center"
+        },
+        {
+          "t": "הספייס נידל בסיאטל",
+          "v": 184,
+          "note": "עד קצה הצריח",
+          "src": "https://en.wikipedia.org/wiki/Space_Needle"
+        },
+        {
+          "t": "פסל האחדות בהודו",
+          "v": 182,
+          "note": "הפסל בלבד, בלי הבסיס; הפסל הגבוה בעולם",
+          "src": "https://en.wikipedia.org/wiki/Statue_of_Unity"
+        },
+        {
+          "t": "מגדל שלום מאיר",
+          "v": 142,
+          "note": "תל אביב, גורד השחקים הראשון בישראל (1965)",
+          "src": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower"
+        },
+        {
+          "t": "הפירמידה הגדולה בגיזה",
+          "v": 139,
+          "note": "הגובה היום (138.5); במקור היה 146.6",
+          "src": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+        },
+        {
+          "t": "היפריון, העץ הגבוה בעולם",
+          "v": 116,
+          "note": "עץ סקויה בקליפורניה",
+          "src": "https://science.howstuffworks.com/life/botany/tallest-tree-in-world.htm"
+        },
+        {
+          "t": "מפלי ויקטוריה",
+          "v": 108,
+          "note": "הגובה הגדול ביותר של המפל",
+          "src": "https://en.wikipedia.org/wiki/Victoria_Falls"
+        },
+        {
+          "t": "ביג בן (מגדל אליזבת)",
+          "v": 96,
+          "note": "לונדון",
+          "src": "https://en.wikipedia.org/wiki/Big_Ben"
+        },
+        {
+          "t": "פסל החירות",
+          "v": 93,
+          "note": "מהקרקע ועד קצה הלפיד, כולל הכן (הפסל לבדו: 46)",
+          "src": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm"
+        },
+        {
+          "t": "מגדל פיזה",
+          "v": 56,
+          "note": "בצד הגבוה 56.67, בצד הנמוך 55.86",
+          "src": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa"
+        },
+        {
+          "t": "פסל ישו הגואל בריו",
+          "v": 38,
+          "note": "כולל הכן (הפסל לבדו: 30)",
+          "src": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)"
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "name": "אורך",
+      "unit": "ק\"מ",
+      "items": [
+        {
+          "t": "קו המשווה (היקף כדור הארץ)",
+          "v": 40075,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Earth%27s_circumference"
+        },
+        {
+          "t": "החומה הסינית",
+          "v": 21196,
+          "note": "כל הקטעים מכל התקופות (סקר ממשלתי, 2012)",
+          "src": "https://www.globaltimes.cn/content/713139.shtml"
+        },
+        {
+          "t": "קו הרכבת הטרנס-סיבירית",
+          "v": 9289,
+          "note": "ממוסקבה לוולדיווסטוק",
+          "src": "https://en.wikipedia.org/wiki/Trans-Siberian_Railway"
+        },
+        {
+          "t": "נהר הנילוס",
+          "v": 6650,
+          "note": "הנהר הארוך בעולם (יש מקורות שנותנים 6,695)",
+          "src": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length"
+        },
+        {
+          "t": "נהר היאנגצה",
+          "v": 6300,
+          "note": "הנהר הארוך באסיה",
+          "src": "https://en.wikipedia.org/wiki/Yangtze"
+        },
+        {
+          "t": "נהר הדנובה",
+          "v": 2850,
+          "note": "יש מקורות שנותנים 2,888",
+          "src": "https://en.wikipedia.org/wiki/Danube"
+        },
+        {
+          "t": "נהר הריין",
+          "v": 1233,
+          "note": "",
+          "src": "https://www.cia.gov/the-world-factbook/"
+        },
+        {
+          "t": "נהר הסן (פריז)",
+          "v": 777,
+          "note": "בין 776 ל-780 לפי המקור",
+          "src": "https://en.wikipedia.org/wiki/Seine"
+        },
+        {
+          "t": "נהר התמזה",
+          "v": 346,
+          "note": "הנהר הארוך שכולו באנגליה",
+          "src": "https://en.wikipedia.org/wiki/River_Thames"
+        },
+        {
+          "t": "נהר הירדן",
+          "v": 251,
+          "note": "לאורך הפיתולים",
+          "src": "https://en.wikipedia.org/wiki/Jordan_River"
+        },
+        {
+          "t": "חוף הים התיכון של ישראל",
+          "v": 194,
+          "note": "לפי משרד החוץ (מקורות אחרים: 190)",
+          "src": "https://embassies.gov.il/MFA/AboutIsrael/Spotlight/Pages/Israel-at-65-A-statistical-glimpse.aspx"
+        },
+        {
+          "t": "תעלת סואץ",
+          "v": 193,
+          "note": "כולל תעלות הגישה",
+          "src": "https://en.wikipedia.org/wiki/Suez_Canal"
+        },
+        {
+          "t": "גשר דאניאנג–קונשאן בסין",
+          "v": 164.8,
+          "note": "הגשר הארוך בעולם",
+          "src": "https://en.wikipedia.org/wiki/Danyang%E2%80%93Kunshan_Grand_Bridge"
+        },
+        {
+          "t": "חומת אדריאנוס בבריטניה",
+          "v": 117,
+          "note": "80 מילין רומיים",
+          "src": "https://en.wikipedia.org/wiki/Hadrian%27s_Wall"
+        },
+        {
+          "t": "תעלת פנמה",
+          "v": 82,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Panama_Canal"
+        },
+        {
+          "t": "מנהרת הבסיס של גוטהרד",
+          "v": 57.1,
+          "note": "מנהרת הרכבת הארוכה בעולם (שווייץ)",
+          "src": "https://en.wikipedia.org/wiki/Gotthard_Base_Tunnel"
+        },
+        {
+          "t": "מנהרת התעלה (צרפת–בריטניה)",
+          "v": 50.5,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Channel_Tunnel"
+        },
+        {
+          "t": "מרתון",
+          "v": 42.195,
+          "note": "המרחק הרשמי מאז 1921",
+          "src": "https://en.wikipedia.org/wiki/Marathon"
+        },
+        {
+          "t": "נהר הירקון",
+          "v": 27.5,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Yarkon_River"
+        },
+        {
+          "t": "אורך הכנרת",
+          "v": 21,
+          "note": "מצפון לדרום",
+          "src": "https://en.wikipedia.org/wiki/Sea_of_Galilee"
+        },
+        {
+          "t": "גשר הגולדן גייט",
+          "v": 2.737,
+          "note": "כולל הגישות",
+          "src": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/"
+        },
+        {
+          "t": "שדרות השאנז אליזה",
+          "v": 1.91,
+          "note": "פריז",
+          "src": "https://en.wikipedia.org/wiki/Champs-%C3%89lys%C3%A9es"
+        },
+        {
+          "t": "גשר ברוקלין",
+          "v": 1.834,
+          "note": "כולל הגישות",
+          "src": "https://en.wikipedia.org/wiki/Brooklyn_Bridge"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "name": "מרחק",
+      "unit": "ק\"מ",
+      "items": [
+        {
+          "t": "פרוקסימה קנטאורי, הכוכב הקרוב לשמש",
+          "v": 40208000000000,
+          "note": "מכדור הארץ; 4.24 שנות אור",
+          "src": "https://imagine.gsfc.nasa.gov/features/cosmic/nearest_star_info.html"
+        },
+        {
+          "t": "השמש",
+          "v": 149600000,
+          "note": "מרחק ממוצע מכדור הארץ",
+          "src": "https://en.wikipedia.org/wiki/Astronomical_unit"
+        },
+        {
+          "t": "הירח",
+          "v": 384400,
+          "note": "מרחק ממוצע מכדור הארץ",
+          "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+        },
+        {
+          "t": "לוויין גאוסטציונרי",
+          "v": 35786,
+          "note": "גובה המסלול מעל פני הים",
+          "src": "https://en.wikipedia.org/wiki/Geostationary_orbit"
+        },
+        {
+          "t": "לווייני GPS",
+          "v": 20000,
+          "note": "גובה המסלול, בערך (20,000–20,400)",
+          "src": "https://www.sciencelearn.org.nz/image_maps/13-satellites-and-orbits"
+        },
+        {
+          "t": "טוקיו",
+          "v": 9200,
+          "note": "מנתב\"ג בקו אוויר, בערך",
+          "src": "https://www.airmilescalculator.com/distance/tlv-to-nrt/"
+        },
+        {
+          "t": "ניו יורק",
+          "v": 9112,
+          "note": "מנתב\"ג בקו אוויר",
+          "src": "https://www.airmilescalculator.com/distance/tlv-to-jfk/"
+        },
+        {
+          "t": "לונדון",
+          "v": 3593,
+          "note": "מנתב\"ג לית'רו בקו אוויר",
+          "src": "https://www.airmilescalculator.com/distance/tlv-to-lhr/"
+        },
+        {
+          "t": "פריז",
+          "v": 3284,
+          "note": "מנתב\"ג לשארל דה גול בקו אוויר",
+          "src": "https://www.flightconnections.com/flights-from-tlv-to-cdg"
+        },
+        {
+          "t": "רומא",
+          "v": 2291,
+          "note": "מנתב\"ג בקו אוויר",
+          "src": "https://www.flightroutes.com/TLV-FCO"
+        },
+        {
+          "t": "אתונה",
+          "v": 1200,
+          "note": "מתל אביב בקו אוויר, בערך",
+          "src": "https://www.kiwi.com/en/cheap-flights/tel-aviv-israel/athens-greece/"
+        },
+        {
+          "t": "טלסקופ החלל האבל",
+          "v": 540,
+          "note": "גובה המסלול, בערך",
+          "src": "https://science.nasa.gov/mission/hubble/overview/hubble-by-the-numbers/"
+        },
+        {
+          "t": "ממטולה לאילת",
+          "v": 418,
+          "note": "בקו אוויר",
+          "src": "https://www.rome2rio.com/s/Metula/Eilat"
+        },
+        {
+          "t": "תחנת החלל הבינלאומית",
+          "v": 400,
+          "note": "גובה המסלול, בערך (370–460)",
+          "src": "https://en.wikipedia.org/wiki/International_Space_Station"
+        },
+        {
+          "t": "מירושלים לאילת",
+          "v": 247,
+          "note": "בקו אוויר",
+          "src": "https://www.luftlinie.org/Jerusalem"
+        },
+        {
+          "t": "קו קרמן, הגבול של החלל",
+          "v": 100,
+          "note": "גובה מעל פני הים",
+          "src": "https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line"
+        },
+        {
+          "t": "מירושלים לתל אביב",
+          "v": 53,
+          "note": "בקו אוויר",
+          "src": "https://distancecalculator.himmera.com/distance-jerusalem-tel-aviv-87986.html"
+        }
+      ]
+    },
+    {
+      "id": "area",
+      "name": "שטח",
+      "unit": "קמ\"ר",
+      "items": [
+        {
+          "t": "רוסיה",
+          "v": 17098242,
+          "note": "המדינה הגדולה בעולם",
+          "src": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+        },
+        {
+          "t": "קנדה",
+          "v": 9984670,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+        },
+        {
+          "t": "מדבר סהרה",
+          "v": 9200000,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Sahara"
+        },
+        {
+          "t": "ברזיל",
+          "v": 8515767,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+        },
+        {
+          "t": "אוסטרליה",
+          "v": 7692024,
+          "note": "",
+          "src": "https://www.worldatlas.com/geography/the-largest-countries-in-the-world.html"
+        },
+        {
+          "t": "הודו",
+          "v": 3290000,
+          "note": "בערך",
+          "src": "https://www.worldatlas.com/geography/the-largest-countries-in-the-world.html"
+        },
+        {
+          "t": "גרינלנד",
+          "v": 2166086,
+          "note": "האי הגדול בעולם",
+          "src": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+        },
+        {
+          "t": "מצרים",
+          "v": 1001450,
+          "note": "",
+          "src": "https://www.cia.gov/the-world-factbook/field/area/country-comparison"
+        },
+        {
+          "t": "צרפת",
+          "v": 551500,
+          "note": "בלי השטחים שמעבר לים",
+          "src": "https://www.cia.gov/the-world-factbook/field/area/"
+        },
+        {
+          "t": "יפן",
+          "v": 377975,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+        },
+        {
+          "t": "הים הכספי",
+          "v": 371000,
+          "note": "האגם הגדול בעולם (המקורות נעים עד 389,000)",
+          "src": "https://en.wikipedia.org/wiki/List_of_lakes_by_area"
+        },
+        {
+          "t": "גרמניה",
+          "v": 357000,
+          "note": "בערך",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_countries_by_area"
+        },
+        {
+          "t": "איטליה",
+          "v": 301340,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_countries_by_area"
+        },
+        {
+          "t": "בריטניה",
+          "v": 242495,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_European_countries_by_area"
+        },
+        {
+          "t": "אגם ויקטוריה",
+          "v": 59940,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_lakes_by_area"
+        },
+        {
+          "t": "אגם באיקל",
+          "v": 31722,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Lake_Baikal"
+        },
+        {
+          "t": "ישראל",
+          "v": 22072,
+          "note": "כולל רמת הגולן ומזרח ירושלים (בקו הירוק: 20,770)",
+          "src": "https://en.wikipedia.org/wiki/Geography_of_Israel"
+        },
+        {
+          "t": "קפריסין",
+          "v": 9251,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Cyprus"
+        },
+        {
+          "t": "הכנרת",
+          "v": 166,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Sea_of_Galilee"
+        },
+        {
+          "t": "ירושלים",
+          "v": 125,
+          "note": "שטח השיפוט של העירייה",
+          "src": "https://www.tel-aviv.gov.il/en/abouttheCity/Pages/CityinNumbers.aspx"
+        },
+        {
+          "t": "מנהטן",
+          "v": 59,
+          "note": "שטח היבשה",
+          "src": "https://en.wikipedia.org/wiki/Manhattan"
+        },
+        {
+          "t": "תל אביב-יפו",
+          "v": 52,
+          "note": "שטח השיפוט של העירייה",
+          "src": "https://www.tel-aviv.gov.il/en/abouttheCity/Pages/CityinNumbers.aspx"
+        },
+        {
+          "t": "מונקו",
+          "v": 2.02,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/European_microstates"
+        },
+        {
+          "t": "קריית הוותיקן",
+          "v": 0.49,
+          "note": "המדינה הקטנה בעולם (יש מקורות שנותנים 0.44)",
+          "src": "https://en.wikipedia.org/wiki/European_microstates"
+        }
+      ]
+    },
+    {
+      "id": "population",
+      "name": "אוכלוסייה",
+      "unit": "תושבים",
+      "items": [
+        {
+          "t": "כל העולם",
+          "v": 8200000000,
+          "note": "2025, בערך",
+          "src": "https://www.un.org/sustainabledevelopment/blog/2024/07/press-release-wpp2024/"
+        },
+        {
+          "t": "הודו",
+          "v": 1460000000,
+          "note": "2025, בערך; המדינה המאוכלסת בעולם",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "סין",
+          "v": 1420000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "ארצות הברית",
+          "v": 347000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "אינדונזיה",
+          "v": 286000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "פקיסטן",
+          "v": 256000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "ניגריה",
+          "v": 239000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "ברזיל",
+          "v": 213000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldometers.info/population/most-populous-countries/"
+        },
+        {
+          "t": "רוסיה",
+          "v": 144000000,
+          "note": "2025, בערך",
+          "src": "https://www.populationpyramid.net/russian-federation/2025/"
+        },
+        {
+          "t": "יפן",
+          "v": 123000000,
+          "note": "2025, בערך",
+          "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "מצרים",
+          "v": 118000000,
+          "note": "2025, בערך",
+          "src": "https://www.worldeconomics.com/Demographics/Population/Egypt.aspx"
+        },
+        {
+          "t": "גרמניה",
+          "v": 84000000,
+          "note": "2025, בערך",
+          "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "בריטניה",
+          "v": 69500000,
+          "note": "2025, בערך",
+          "src": "https://statisticstimes.com/demographics/countries-by-past-and-projected-population.php"
+        },
+        {
+          "t": "ישראל",
+          "v": 10178000,
+          "note": "סוף 2025 (הלמ\"ס)",
+          "src": "https://www.timesofisrael.com/liveblog_entry/more-than-69000-israelis-left-israel-in-2025-as-population-reached-10-18-million/"
+        },
+        {
+          "t": "קפריסין",
+          "v": 1380000,
+          "note": "2025, בערך",
+          "src": "https://georank.org/population/cyprus/iceland"
+        },
+        {
+          "t": "ירושלים",
+          "v": 1000000,
+          "note": "יותר ממיליון",
+          "src": "https://en.globes.co.il/en/article-jerusalem-population-exceeds-1m-1001480381"
+        },
+        {
+          "t": "תל אביב-יפו",
+          "v": 468700,
+          "note": "סוף 2024",
+          "src": "https://www.tel-aviv.gov.il/Transparency/DocLib13/"
+        },
+        {
+          "t": "חיפה",
+          "v": 291600,
+          "note": "סוף 2024",
+          "src": "https://www.tel-aviv.gov.il/Transparency/DocLib13/"
+        },
+        {
+          "t": "אילת",
+          "v": 56000,
+          "note": "2024, בערך",
+          "src": "https://en.wikipedia.org/wiki/Eilat"
+        },
+        {
+          "t": "מונקו",
+          "v": 38341,
+          "note": "2025",
+          "src": "https://www.worldatlas.com/geography/the-10-least-populated-countries-in-europe-2026.html"
+        },
+        {
+          "t": "קריית הוותיקן",
+          "v": 764,
+          "note": "פחות מאלף (המקורות נעים בין 500 ל-950)",
+          "src": "https://worldatlas.com/society/the-10-least-populated-countries-in-the-world.html"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "name": "משקל",
+      "unit": "ק\"ג",
+      "items": [
+        {
+          "t": "הפירמידה הגדולה בגיזה",
+          "v": 6000000000,
+          "note": "כ-6 מיליון טון, הערכה",
+          "src": "https://www.thecollector.com/what-are-5-incredible-facts-about-the-great-pyramid-of-giza/"
+        },
+        {
+          "t": "הטיטאניק",
+          "v": 53150000,
+          "note": "הדחק: 52,310 טון ארוך",
+          "src": "https://www.whoi.edu/ocean-learning-hub/ocean-topics/ocean-human-lives/underwater-archaeology/rms-titanic/history-of-rms-titanic"
+        },
+        {
+          "t": "מגדל אייפל",
+          "v": 10100000,
+          "note": "כ-10,100 טון כולל היסודות (הברזל לבדו: 7,300)",
+          "src": "https://www.toureiffel.paris/en/the-monument/key-figures"
+        },
+        {
+          "t": "טיל שבתאי 5",
+          "v": 2800000,
+          "note": "מתודלק לגמרי (2.8 מיליון ק\"ג לפי נאס\"א)",
+          "src": "https://solarsystem.nasa.gov/news/382/10-things-rockets-we-love-saturn-v"
+        },
+        {
+          "t": "תחנת החלל הבינלאומית",
+          "v": 419725,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_heaviest_spacecraft"
+        },
+        {
+          "t": "מטוס ג'מבו בואינג 747-400",
+          "v": 412769,
+          "note": "משקל המראה מרבי",
+          "src": "https://flyawaysimulation.com/ask/answers/concorde-vs-boeing-747/"
+        },
+        {
+          "t": "פסל החירות",
+          "v": 204000,
+          "note": "450,000 ליברות",
+          "src": "https://allthatsinteresting.com/statue-of-liberty-facts-history"
+        },
+        {
+          "t": "לווייתן כחול",
+          "v": 150000,
+          "note": "עד כ-150 טון",
+          "src": "https://www.mass.gov/info-details/blue-whale"
+        },
+        {
+          "t": "הפעמון ביג בן",
+          "v": 13700,
+          "note": "הפעמון הגדול בלונדון",
+          "src": "https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/"
+        },
+        {
+          "t": "פיל אפריקאי (זכר)",
+          "v": 6000,
+          "note": "ממוצע",
+          "src": "https://en.wikipedia.org/wiki/African_bush_elephant"
+        },
+        {
+          "t": "ג'ירפה (זכר)",
+          "v": 1200,
+          "note": "ממוצע, בערך",
+          "src": "https://www.eol.org/pages/38813/articles"
+        },
+        {
+          "t": "פעמון החירות בפילדלפיה",
+          "v": 943,
+          "note": "2,080 ליברות",
+          "src": "https://www.nps.gov/articles/000/bell-and-clock-facts.htm"
+        },
+        {
+          "t": "כדור ברזל (גברים)",
+          "v": 7.26,
+          "note": "המשקל הרשמי בתחרויות",
+          "src": "https://worldathletics.org/disciplines/throws/shot-put"
+        },
+        {
+          "t": "כדור ברזל (נשים)",
+          "v": 4,
+          "note": "המשקל הרשמי בתחרויות",
+          "src": "https://worldathletics.org/disciplines/throws/shot-put"
+        },
+        {
+          "t": "מוח אדם בוגר",
+          "v": 1.4,
+          "note": "1.3–1.4 ק\"ג",
+          "src": "https://bionumbers.hms.harvard.edu/search.aspx?trm=Brain"
+        },
+        {
+          "t": "יהלום קולינן",
+          "v": 0.6212,
+          "note": "היהלום הגולמי הגדול שנמצא (3,106 קרט)",
+          "src": "https://en.wikipedia.org/wiki/Cullinan_Diamond"
+        },
+        {
+          "t": "יהלום התקווה",
+          "v": 0.009104,
+          "note": "45.52 קרט",
+          "src": "https://en.wikipedia.org/wiki/Hope_Diamond"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "מהירות",
+      "unit": "קמ\"ש",
+      "items": [
+        {
+          "t": "האור",
+          "v": 1079252849,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/Speed_of_light"
+        },
+        {
+          "t": "החללית פרקר",
+          "v": 692000,
+          "note": "שיא המהירות של כלי מעשה ידי אדם (2024)",
+          "src": "https://www.guinnessworldrecords.com/world-records/66135-fastest-spacecraft-speed"
+        },
+        {
+          "t": "כדור הארץ סביב השמש",
+          "v": 107000,
+          "note": "ממוצע",
+          "src": "https://www.space.com/33527-how-fast-is-earth-moving.html"
+        },
+        {
+          "t": "תחנת החלל הבינלאומית",
+          "v": 28000,
+          "note": "בערך",
+          "src": "https://www.esa.int/kids/en/learn/Life_in_Space/Space_Stations/The_International_Space_Station"
+        },
+        {
+          "t": "הקונקורד",
+          "v": 2179,
+          "note": "מהירות שיוט מרבית (מאך 2.04)",
+          "src": "https://aerocorner.com/blog/how-fast-did-concorde-fly/"
+        },
+        {
+          "t": "הקול באוויר",
+          "v": 1235,
+          "note": "ב-20 מעלות",
+          "src": "https://en.wikipedia.org/wiki/Speed_of_sound"
+        },
+        {
+          "t": "ת'ראסט SSC, שיא המהירות ביבשה",
+          "v": 1228,
+          "note": "1997, המכונית הראשונה שעברה את מהירות הקול",
+          "src": "https://www.guinnessworldrecords.com/world-records/land-speed-%28fastest-car%29"
+        },
+        {
+          "t": "מטוס ג'מבו בשיוט",
+          "v": 900,
+          "note": "בערך",
+          "src": "https://flyawaysimulation.com/ask/answers/concorde-vs-boeing-747/"
+        },
+        {
+          "t": "רכבת TGV, שיא העולם",
+          "v": 574.8,
+          "note": "ניסוי 2007",
+          "src": "https://en.wikipedia.org/wiki/TGV_world_speed_record"
+        },
+        {
+          "t": "בוגאטי שירון, שיא",
+          "v": 490.48,
+          "note": "2019",
+          "src": "https://newsroom.bugatti.com/press-releases/breaking-news-bugatti-chiron-breaks-300-mph-barrier"
+        },
+        {
+          "t": "רכבת המגלב בשנגחאי",
+          "v": 431,
+          "note": "המהירות המרבית בשירות",
+          "src": "https://www.guinnessworldrecords.com/world-records/fastest-maglev-train-in-regular-public-service"
+        },
+        {
+          "t": "בז נודד בצלילה",
+          "v": 320,
+          "note": "יותר מ-320 (שיא שנמדד: 389)",
+          "src": "https://www.livescience.com/fastest-flying-animal"
+        },
+        {
+          "t": "ברדלס",
+          "v": 100,
+          "note": "בערך (96–112)",
+          "src": "https://www.livescience.com/5615-fast-sprinters.html"
+        },
+        {
+          "t": "יוסיין בולט בשיא",
+          "v": 44.7,
+          "note": "המהירות הגבוהה בריצת 100 מ'",
+          "src": "https://www.livescience.com/5615-fast-sprinters.html"
+        },
+        {
+          "t": "שיא העולם במרתון",
+          "v": 21,
+          "note": "ממוצע בריצה של קלווין קיפטום, 2:00:35 (2023)",
+          "src": "https://worldathletics.org/news/press-releases/ratified-world-marathon-record-kelvin-kiptum"
+        },
+        {
+          "t": "שבלול גינה",
+          "v": 0.0036,
+          "note": "כמילימטר בשנייה",
+          "src": "https://scienceinsights.org/how-fast-can-a-snail-travel-the-science-explained/"
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "name": "עומק",
+      "unit": "מטר",
+      "items": [
+        {
+          "t": "קידוח קולה ברוסיה",
+          "v": 12262,
+          "note": "החור העמוק ביותר שנחפר",
+          "src": "https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole"
+        },
+        {
+          "t": "תהום צ'לנג'ר",
+          "v": 10935,
+          "note": "הנקודה העמוקה בים (תעלת מריאנה)",
+          "src": "https://www.guinnessworldrecords.com/world-records/deepest-point-in-the-sea"
+        },
+        {
+          "t": "הנקודה העמוקה בים התיכון",
+          "v": 5109,
+          "note": "תהום קליפסו (מדידה מ-2020)",
+          "src": "https://en.wikipedia.org/wiki/Calypso_Deep"
+        },
+        {
+          "t": "מכרה הזהב מפוננג",
+          "v": 4000,
+          "note": "יותר מ-4 ק\"מ; המכרה העמוק בעולם",
+          "src": "https://www.guinnessworldrecords.com/world-records/66169-deepest-mine"
+        },
+        {
+          "t": "הספינה טיטאניק",
+          "v": 3800,
+          "note": "עומק השרידים",
+          "src": "https://www.noaa.gov/"
+        },
+        {
+          "t": "הגרנד קניון",
+          "v": 1857,
+          "note": "בנקודה העמוקה (בממוצע כקילומטר וחצי)",
+          "src": "https://en.wikipedia.org/wiki/Grand_Canyon"
+        },
+        {
+          "t": "מפרץ אילת",
+          "v": 1850,
+          "note": "העומק המרבי",
+          "src": "https://en.wikipedia.org/wiki/Gulf_of_Aqaba"
+        },
+        {
+          "t": "אגם באיקל",
+          "v": 1642,
+          "note": "האגם העמוק בעולם",
+          "src": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth"
+        },
+        {
+          "t": "אגם טנגניקה",
+          "v": 1470,
+          "note": "",
+          "src": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth"
+        },
+        {
+          "t": "קרייטר לייק",
+          "v": 594,
+          "note": "האגם העמוק בארה\"ב",
+          "src": "https://en.wikipedia.org/wiki/Crater_Lake"
+        },
+        {
+          "t": "שיא צלילת סקובה",
+          "v": 332,
+          "note": "אחמד גבר, דהב, 2014",
+          "src": "https://www.guinnessworldrecords.com/world-records/deepest-scuba-dive-in-sea-water"
+        },
+        {
+          "t": "שיא צלילה חופשית",
+          "v": 214,
+          "note": "הרברט ניטש, 2007, בלי מגבלות",
+          "src": "https://en.wikipedia.org/wiki/Herbert_Nitsch"
+        },
+        {
+          "t": "הכנרת",
+          "v": 43,
+          "note": "העומק המרבי",
+          "src": "https://en.wikipedia.org/wiki/Sea_of_Galilee"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "name": "גיל",
+      "unit": "שנים",
+      "items": [
+        {
+          "t": "מתושלח, עץ אורן בקליפורניה",
+          "v": 4850,
+          "note": "העץ החי הזקן הידוע (לא שיבוט)",
+          "src": "https://www.guinnessworldrecords.com/world-records/oldest-living-individual-tree-"
+        },
+        {
+          "t": "כריש גרינלנד",
+          "v": 392,
+          "note": "הזקן שנבדק, הערכה (בין 272 ל-512)",
+          "src": "https://www.sciencenews.org/article/study-ranks-greenland-shark-longest-lived-vertebrate"
+        },
+        {
+          "t": "לווייתן ראש-קשת",
+          "v": 211,
+          "note": "השיא הידוע",
+          "src": "https://www.pbs.org/wgbh/nova/article/greenland-shark-is-officially-the-longest-living-vertebrate-on-earth"
+        },
+        {
+          "t": "הצב ג'ונתן",
+          "v": 194,
+          "note": "נכון ל-2026; בקע בערך ב-1832; חי באי סנט הלנה",
+          "src": "https://www.guinnessworldrecords.com/world-records/511806-oldest-living-land-animal"
+        },
+        {
+          "t": "ז'אן קלמן",
+          "v": 122,
+          "note": "האדם הזקן ביותר שתועד (נפטרה ב-1997)",
+          "src": "https://en.wikipedia.org/wiki/Jeanne_Calment"
+        },
+        {
+          "t": "התוכי קוקי",
+          "v": 83,
+          "note": "קקדו בגן החיות של שיקגו; התוכי הזקן שתועד",
+          "src": "https://en.wikipedia.org/wiki/Cookie_(cockatoo)"
+        },
+        {
+          "t": "הסוס אולד בילי",
+          "v": 62,
+          "note": "הסוס הזקן שתועד",
+          "src": "https://www.guinnessworldrecords.com/news/2021/10/worlds-oldest-animals-cats-dogs-deep-sea-creatures-and-more-678003"
+        },
+        {
+          "t": "החתולה קרים פאף",
+          "v": 38,
+          "note": "החתולה הזקנה שתועדה",
+          "src": "https://guinnessworldrecords.com/world-records/oldest-cat-ever"
+        },
+        {
+          "t": "הכלב בלואי",
+          "v": 29,
+          "note": "29 שנים ו-5 חודשים",
+          "src": "https://www.guinnessworldrecords.com/news/2021/10/worlds-oldest-animals-cats-dogs-deep-sea-creatures-and-more-678003"
+        }
+      ]
+    },
+    {
+      "id": "temperature",
+      "name": "טמפרטורה",
+      "unit": "מעלות צלזיוס",
+      "items": [
+        {
+          "t": "ליבת השמש",
+          "v": 15000000,
+          "note": "",
+          "src": "https://science.nasa.gov/solar-system/temperatures-across-our-solar-system"
+        },
+        {
+          "t": "ברק",
+          "v": 30000,
+          "note": "האוויר סביב הברק, בערך",
+          "src": "https://scijinks.gov/lightning/"
+        },
+        {
+          "t": "פני השמש",
+          "v": 5500,
+          "note": "",
+          "src": "https://science.nasa.gov/solar-system/temperatures-across-our-solar-system"
+        },
+        {
+          "t": "נקודת ההתכה של טונגסטן",
+          "v": 3422,
+          "note": "המתכת עם נקודת ההתכה הגבוהה ביותר",
+          "src": "https://en.wikipedia.org/wiki/Tungsten"
+        },
+        {
+          "t": "נקודת ההתכה של ברזל",
+          "v": 1538,
+          "note": "",
+          "src": "https://www.engineeringtoolbox.com/melting-temperature-metals-d_860.html"
+        },
+        {
+          "t": "נקודת ההתכה של זהב",
+          "v": 1064,
+          "note": "",
+          "src": "https://www.engineeringtoolbox.com/melting-temperature-metals-d_860.html"
+        },
+        {
+          "t": "פני כוכב נוגה",
+          "v": 464,
+          "note": "ממוצע",
+          "src": "https://science.nasa.gov/solar-system/temperatures-across-our-solar-system"
+        },
+        {
+          "t": "רתיחת מים",
+          "v": 100,
+          "note": "בגובה פני הים",
+          "src": "https://en.wikipedia.org/wiki/Boiling_point"
+        },
+        {
+          "t": "החום הגבוה שנמדד בעולם",
+          "v": 56.7,
+          "note": "עמק המוות, 1913",
+          "src": "https://www.guinnessworldrecords.com/world-records/highest-recorded-temperature"
+        },
+        {
+          "t": "החום הגבוה שנמדד בישראל",
+          "v": 54,
+          "note": "טירת צבי, 1942 (יש שמפקפקים במדידה)",
+          "src": "https://en.wikipedia.org/wiki/Tirat_Zvi"
+        },
+        {
+          "t": "גוף האדם",
+          "v": 37,
+          "note": "בערך (36.5–37.5)",
+          "src": "https://en.wikipedia.org/wiki/Human_body_temperature"
+        },
+        {
+          "t": "קרח יבש",
+          "v": -78.5,
+          "note": "הופך לגז",
+          "src": "https://chemistry.nus.edu.sg/"
+        },
+        {
+          "t": "הקור הקיצוני שנמדד בעולם",
+          "v": -89.2,
+          "note": "תחנת ווסטוק באנטארקטיקה, 1983",
+          "src": "https://wmo.int/media/press-release/wmo-verifies-696degc-greenland-temperature-northern-hemisphere-record"
+        },
+        {
+          "t": "רתיחת חנקן נוזלי",
+          "v": -195.8,
+          "note": "",
+          "src": "https://openstax.org/books/college-physics/pages/13-5-phase-changes"
+        },
+        {
+          "t": "האפס המוחלט",
+          "v": -273.15,
+          "note": "הטמפרטורה הנמוכה האפשרית",
+          "src": "https://en.wikipedia.org/wiki/Absolute_zero"
+        }
       ]
     }
   ]
